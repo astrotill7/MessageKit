@@ -350,6 +350,9 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
 
   private func setupDelegates() {
     messagesCollectionView.delegate = self
+    guard messagesCollectionView.diffableMessagesDataSource == nil else {
+        return
+    }
     messagesCollectionView.dataSource = self
   }
 

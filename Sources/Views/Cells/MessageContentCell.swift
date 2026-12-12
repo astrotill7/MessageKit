@@ -135,7 +135,8 @@ open class MessageContentCell: MessageCollectionViewCell {
   ///   - indexPath: The `IndexPath` for this cell.
   ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell is contained.
   open func configure(with message: MessageType, at indexPath: IndexPath, and messagesCollectionView: MessagesCollectionView) {
-    guard let dataSource = messagesCollectionView.messagesDataSource else {
+    
+      guard let dataSource = messagesCollectionView.messagesDataSource ?? messagesCollectionView.diffableMessagesDataSource else {
       fatalError(MessageKitError.nilMessagesDataSource)
     }
     guard let displayDelegate = messagesCollectionView.messagesDisplayDelegate else {

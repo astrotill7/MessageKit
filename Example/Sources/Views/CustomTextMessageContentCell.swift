@@ -28,7 +28,6 @@ class CustomTextMessageContentCell: CustomMessageContentCell {
 
   override func setupSubviews() {
     super.setupSubviews()
-
     messageContainerView.addSubview(messageLabel)
   }
 

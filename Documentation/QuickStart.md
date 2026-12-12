@@ -6,7 +6,7 @@ The driving force behind **MessageKit** is the `MessageType` protocol which prov
 ```Swift
 public protocol MessageType {
 
-    var sender: SenderType { get }
+    var sender: Sender { get }
 
     var messageId: String { get }
 

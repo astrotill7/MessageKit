@@ -24,7 +24,7 @@ import Foundation
 
 /// A standard protocol representing a sender.
 /// Use this protocol to adhere a object as the sender of a MessageType
-public protocol SenderType {
+public protocol SenderType: Sendable {
   /// The unique String identifier for the sender.
   ///
   /// Note: This value must be unique across all senders.

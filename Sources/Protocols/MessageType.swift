@@ -24,7 +24,7 @@ import Foundation
 
 /// A standard protocol representing a message.
 /// Use this protocol to create your own message object to be used by MessageKit.
-public protocol MessageType {
+public protocol MessageType: Sendable {
   /// The sender of the message.
   var sender: SenderType { get }
 
@@ -37,3 +37,6 @@ public protocol MessageType {
   /// The kind of message and its underlying kind.
   var kind: MessageKind { get }
 }
+
+
+

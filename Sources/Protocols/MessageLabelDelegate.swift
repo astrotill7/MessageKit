@@ -24,6 +24,7 @@ import Foundation
 
 // MARK: - MessageLabelDelegate
 
+@MainActor
 /// A protocol used to handle tap events on detected text.
 public protocol MessageLabelDelegate: AnyObject {
   /// Triggered when a tap occurs on a detected address.

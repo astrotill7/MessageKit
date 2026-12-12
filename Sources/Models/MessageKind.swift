@@ -23,6 +23,7 @@
 import Foundation
 
 /// An enum representing the kind of message and its underlying kind.
+
 public enum MessageKind {
   /// A standard text message.
   ///

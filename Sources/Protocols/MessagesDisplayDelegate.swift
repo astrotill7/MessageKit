@@ -144,21 +144,6 @@ public protocol MessagesDisplayDelegate: AnyObject {
     ///   - indexPath: The `IndexPath` of the cell.
     func detectorAttributes(for detector: DetectorType, and message: MessageType, at indexPath: IndexPath)
     -> [NSAttributedString.Key: Any]
-    
-    // MARK: - Media Messages
-    
-    /// Used to configure the `UIImageView` of a `MediaMessageCell`.
-    ///
-    /// - Parameters:
-    ///   - imageView: The `UIImageView` of the cell.
-    ///   - message: The `MessageType` that will be displayed by this cell.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-    func configureMediaMessageImageView(
-        _ imageView: UIImageView,
-        for message: MessageType,
-        at indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView)
 }
 
 extension MessagesDisplayDelegate {
@@ -237,12 +222,4 @@ extension MessagesDisplayDelegate {
     public func detectorAttributes(for _: DetectorType, and _: MessageType, at _: IndexPath) -> [NSAttributedString.Key: Any] {
         MessageLabel.defaultAttributes
     }
-    
-    // MARK: - Media Message Defaults
-    
-    public func configureMediaMessageImageView(
-        _: UIImageView,
-        for _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView) { }
 }

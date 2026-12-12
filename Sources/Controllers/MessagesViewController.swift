@@ -141,14 +141,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
         cell.configure(with: message, at: indexPath, and: messagesCollectionView)
         return cell
       }
-    case .photo, .video:
-      if let cell = messagesDataSource.photoCell(for: message, at: indexPath, in: messagesCollectionView) {
-        return cell
-      } else {
-        let cell = messagesCollectionView.dequeueReusableCell(MediaMessageCell.self, for: indexPath)
-        cell.configure(with: message, at: indexPath, and: messagesCollectionView)
-        return cell
-      }
     case .custom:
       return messagesDataSource.customCell(for: message, at: indexPath, in: messagesCollectionView)
     }
@@ -241,7 +233,7 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     let message = messagesDataSource.messageForItem(at: indexPath, in: messagesCollectionView)
 
     switch message.kind {
-    case .text, .attributedText, .emoji, .photo:
+    case .text, .attributedText, .emoji:
       selectedIndexPathForMenu = indexPath
       return true
     default:
@@ -274,8 +266,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
       pasteBoard.string = text
     case .attributedText(let attributedText):
       pasteBoard.string = attributedText.string
-    case .photo(let mediaItem):
-      pasteBoard.image = mediaItem.image ?? mediaItem.placeholderImage
     default:
       break
     }

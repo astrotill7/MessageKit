@@ -27,10 +27,6 @@ public struct MessageItem: Hashable, Sendable {
               hasher.combine(string)
           case .attributedText(let nsAttributedString):
               hasher.combine(nsAttributedString)
-          case .photo(let mediaItem):
-              hasher.combine(mediaItem.url ?? URL(string: String()))
-          case .video(let mediaItem):
-              hasher.combine(mediaItem.placeholderImage)
           case .emoji(let string):
               hasher.combine(string)
           case .custom(let value):

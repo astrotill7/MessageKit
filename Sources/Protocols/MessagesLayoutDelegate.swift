@@ -197,34 +197,6 @@ public protocol MessagesLayoutDelegate: AnyObject {
     at indexPath: IndexPath,
     in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
 
-  /// Photo cell size calculator for messages with MessageType.photo.
-  ///
-  /// - Parameters:
-  ///   - message: The photo message
-  ///   - indexPath: The `IndexPath` of the cell.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-  ///
-  /// - Note:
-  ///   The default implementation will return nil. You must override this method if you are using your own cell for messages with MessageType.text.
-  func photoCellSizeCalculator(
-    for message: MessageType,
-    at indexPath: IndexPath,
-    in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
-
-  /// Video cell size calculator for messages with MessageType.video.
-  ///
-  /// - Parameters:
-  ///   - message: The video message
-  ///   - indexPath: The `IndexPath` of the cell.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-  ///
-  /// - Note:
-  ///   The default implementation will return nil. You must override this method if you are using your own cell for messages with MessageType.video.
-  func videoCellSizeCalculator(
-    for message: MessageType,
-    at indexPath: IndexPath,
-    in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
-
   /// Custom cell size calculator for messages with MessageType.custom.
   ///
   /// - Parameters:
@@ -307,24 +279,6 @@ extension MessagesLayoutDelegate {
   }
 
   public func emojiCellSizeCalculator(
-    for _: MessageType,
-    at _: IndexPath,
-    in _: MessagesCollectionView)
-    -> CellSizeCalculator?
-  {
-    nil
-  }
-
-  public func photoCellSizeCalculator(
-    for _: MessageType,
-    at _: IndexPath,
-    in _: MessagesCollectionView)
-    -> CellSizeCalculator?
-  {
-    nil
-  }
-
-  public func videoCellSizeCalculator(
     for _: MessageType,
     at _: IndexPath,
     in _: MessagesCollectionView)

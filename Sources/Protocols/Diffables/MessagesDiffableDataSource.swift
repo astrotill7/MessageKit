@@ -77,14 +77,6 @@ public extension MessagesDiffableDataSource {
                 cell.configure(with: message, at: section, and: messagesCollectionView)
                 return cell
             }
-        case .photo, .video:
-            if let cell = photoCell(for: message, at: section, in: messagesCollectionView) {
-                return cell
-            } else {
-                let cell = messagesCollectionView.dequeueReusableCell(MediaMessageCell.self, for: section)
-                cell.configure(with: message, at: section, and: messagesCollectionView)
-                return cell
-            }
         case .custom:
             return customCell(for: message, at: section, in: messagesCollectionView)
         }

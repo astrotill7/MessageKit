@@ -37,12 +37,6 @@ public enum MessageKind {
   /// A message with attributed text.
   case attributedText(NSAttributedString)
 
-  /// A photo message.
-  case photo(MediaItem)
-
-  /// A video message.
-  case video(MediaItem)
-
   /// An emoji message.
   case emoji(String)
 

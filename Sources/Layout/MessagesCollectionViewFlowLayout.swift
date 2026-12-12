@@ -20,7 +20,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-import AVFoundation
 import Foundation
 import UIKit
 
@@ -68,8 +67,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
         return sizeCalculator
     }()
     
-    lazy open var photoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
-    lazy open var videoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
     lazy open var typingIndicatorSizeCalculator = TypingCellSizeCalculator(layout: self)
     
     /// A method that by default checks if the section is the last in the
@@ -148,12 +145,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
         case .emoji:
             return messagesLayoutDelegate
                 .emojiCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ?? emojiMessageSizeCalculator
-        case .photo:
-            return messagesLayoutDelegate
-                .photoCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ?? photoMessageSizeCalculator
-        case .video:
-            return messagesLayoutDelegate
-                .videoCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ?? videoMessageSizeCalculator
         case .custom:
             return messagesLayoutDelegate.customCellSizeCalculator(
                 for: message,
@@ -173,8 +164,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
             textMessageSizeCalculator,
             attributedTextMessageSizeCalculator,
             emojiMessageSizeCalculator,
-            photoMessageSizeCalculator,
-            videoMessageSizeCalculator,
         ]
     }
     

@@ -74,7 +74,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     lazy open var audioMessageSizeCalculator = AudioMessageSizeCalculator(layout: self)
     lazy open var contactMessageSizeCalculator = ContactMessageSizeCalculator(layout: self)
     lazy open var typingIndicatorSizeCalculator = TypingCellSizeCalculator(layout: self)
-    lazy open var linkPreviewMessageSizeCalculator = LinkPreviewMessageSizeCalculator(layout: self)
     
     /// A method that by default checks if the section is the last in the
     /// `messagesCollectionView` and that `isTypingIndicatorViewHidden`
@@ -172,8 +171,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
                     at: indexPath,
                     in: messagesCollectionView
                 ) ?? contactMessageSizeCalculator
-        case .linkPreview:
-            return linkPreviewMessageSizeCalculator
         case .custom:
             return messagesLayoutDelegate.customCellSizeCalculator(
                 for: message,
@@ -198,7 +195,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
             locationMessageSizeCalculator,
             audioMessageSizeCalculator,
             contactMessageSizeCalculator,
-            linkPreviewMessageSizeCalculator,
         ]
     }
     

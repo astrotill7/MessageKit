@@ -39,8 +39,6 @@ public struct MessageItem: Hashable, Sendable {
               hasher.combine(audioItem.url)
           case .contact(let contactItem):
               hasher.combine(contactItem.displayName)
-          case .linkPreview(let linkItem):
-              hasher.combine(linkItem.url)
           case .custom(let value):
               return
           }

@@ -109,10 +109,6 @@ public extension MessagesDiffableDataSource {
                 cell.configure(with: message, at: section, and: messagesCollectionView)
                 return cell
             }
-        case .linkPreview:
-            let cell = messagesCollectionView.dequeueReusableCell(LinkPreviewMessageCell.self, for: section)
-            cell.configure(with: message, at: section, and: messagesCollectionView)
-            return cell
         case .custom:
             return customCell(for: message, at: section, in: messagesCollectionView)
         }

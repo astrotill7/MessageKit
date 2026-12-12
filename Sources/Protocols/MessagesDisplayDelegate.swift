@@ -243,18 +243,6 @@ public protocol MessagesDisplayDelegate: AnyObject {
         _ duration: Float,
         for audioCell: AudioMessageCell,
         in messageCollectionView: MessagesCollectionView) -> String
-    
-    /// Used to configure the `UIImageView` of a `LinkPreviewMessageCell`.
-    /// - Parameters:
-    ///   - imageView: The `UIImageView` of the cell.
-    ///   - message: The `MessageType` that will be displayed by this cell.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-    func configureLinkPreviewImageView(
-        _ imageView: UIImageView,
-        for message: MessageType,
-        at indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView)
 }
 
 extension MessagesDisplayDelegate {
@@ -411,12 +399,4 @@ extension MessagesDisplayDelegate {
         }
         return returnValue
     }
-    
-    // MARK: - LinkPreview Message Defaults
-    
-    public func configureLinkPreviewImageView(
-        _: UIImageView,
-        for _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView) { }
 }

@@ -25,8 +25,6 @@ import Foundation
 extension MessageKind {
   internal var textMessageKind: MessageKind {
     switch self {
-    case .linkPreview(let linkItem):
-      return linkItem.textKind
     case .text, .emoji, .attributedText:
       return self
     default:

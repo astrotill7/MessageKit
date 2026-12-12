@@ -43,9 +43,6 @@ public enum MessageKind {
   /// A video message.
   case video(MediaItem)
 
-  /// A location message.
-  case location(LocationItem)
-
   /// An emoji message.
   case emoji(String)
 

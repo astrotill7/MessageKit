@@ -138,18 +138,6 @@ public protocol MessagesDataSource: AnyObject {
   func photoCell(for message: MessageType, at indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView)
     -> UICollectionViewCell?
 
-  /// Location collectionView cell for message with `location` message type.
-  ///
-  /// - Parameters:
-  ///   - message: The `location` message type
-  ///   - indexPath: The `IndexPath` of the cell.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-  ///
-  /// - Note:
-  ///   This method will return nil by default. You must override this method only if you want your own cell.
-  func locationCell(for message: MessageType, at indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView)
-    -> UICollectionViewCell?
-
   /// Contact collectionView cell for message with `contact` message type.
   ///
   /// - Parameters:
@@ -224,10 +212,6 @@ extension MessagesDataSource {
   }
 
   public func photoCell(for _: MessageType, at _: IndexPath, in _: MessagesCollectionView) -> UICollectionViewCell? {
-    nil
-  }
-
-  public func locationCell(for _: MessageType, at _: IndexPath, in _: MessagesCollectionView) -> UICollectionViewCell? {
     nil
   }
 

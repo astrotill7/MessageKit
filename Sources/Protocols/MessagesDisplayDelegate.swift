@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 import Foundation
-import MapKit
 import UIKit
 
 // MARK: - MessagesDisplayDelegate
@@ -146,45 +145,6 @@ public protocol MessagesDisplayDelegate: AnyObject {
     func detectorAttributes(for detector: DetectorType, and message: MessageType, at indexPath: IndexPath)
     -> [NSAttributedString.Key: Any]
     
-    // MARK: - Location Messages
-    
-    /// Used to configure a `LocationMessageSnapshotOptions` instance to customize the map image on the given location message.
-    ///
-    /// - Parameters:
-    ///   - message: A `MessageType` with a `MessageKind` case of `.location`.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` requesting the information.
-    /// - Returns: The LocationMessageSnapshotOptions instance with the options to customize map style.
-    func snapshotOptionsForLocation(
-        message: MessageType,
-        at indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView) -> LocationMessageSnapshotOptions
-    
-    /// Used to configure the annotation view of the map image on the given location message.
-    ///
-    /// - Parameters:
-    ///   - message: A `MessageType` with a `MessageKind` case of `.location`.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` requesting the information.
-    /// - Returns: The `MKAnnotationView` to use as the annotation view.
-    func annotationViewForLocation(
-        message: MessageType,
-        at indexPath: IndexPath,
-        in messageCollectionView: MessagesCollectionView) -> MKAnnotationView?
-    
-    /// Ask the delegate for a custom animation block to run when whe map screenshot is ready to be displaied in the given location message.
-    /// The animation block is called with the `UIImageView` to be animated.
-    ///
-    /// - Parameters:
-    ///   - message: A `MessageType` with a `MessageKind` case of `.location`.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` requesting the information.
-    /// - Returns: The animation block to use to apply the location image.
-    func animationBlockForLocation(
-        message: MessageType,
-        at indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView) -> ((UIImageView) -> Void)?
-    
     // MARK: - Media Messages
     
     /// Used to configure the `UIImageView` of a `MediaMessageCell`.
@@ -276,34 +236,6 @@ extension MessagesDisplayDelegate {
     
     public func detectorAttributes(for _: DetectorType, and _: MessageType, at _: IndexPath) -> [NSAttributedString.Key: Any] {
         MessageLabel.defaultAttributes
-    }
-    
-    // MARK: - Location Messages Defaults
-    
-    public func snapshotOptionsForLocation(
-        message _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView)
-    -> LocationMessageSnapshotOptions
-    {
-        LocationMessageSnapshotOptions()
-    }
-    
-    public func annotationViewForLocation(
-        message _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView)
-    -> MKAnnotationView?
-    {
-        MKPinAnnotationView(annotation: nil, reuseIdentifier: nil)
-    }
-    
-    public func animationBlockForLocation(
-        message _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView) -> ((UIImageView) -> Void)?
-    {
-        nil
     }
     
     // MARK: - Media Message Defaults

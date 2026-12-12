@@ -274,7 +274,6 @@ open class MessagesCollectionView: UICollectionView {
     private func registerReusableViews() {
         register(TextMessageCell.self)
         register(MediaMessageCell.self)
-        register(LocationMessageCell.self)
         register(ContactMessageCell.self)
         register(TypingIndicatorCell.self)
         register(MessageReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader)

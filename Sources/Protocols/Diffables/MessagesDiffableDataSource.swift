@@ -85,14 +85,6 @@ public extension MessagesDiffableDataSource {
                 cell.configure(with: message, at: section, and: messagesCollectionView)
                 return cell
             }
-        case .location:
-            if let cell = locationCell(for: message, at: section, in: messagesCollectionView) {
-                return cell
-            } else {
-                let cell = messagesCollectionView.dequeueReusableCell(LocationMessageCell.self, for: section)
-                cell.configure(with: message, at: section, and: messagesCollectionView)
-                return cell
-            }
         case .contact:
             if let cell = contactCell(for: message, at: section, in: messagesCollectionView) {
                 return cell

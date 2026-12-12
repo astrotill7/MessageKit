@@ -31,8 +31,6 @@ public struct MessageItem: Hashable, Sendable {
               hasher.combine(mediaItem.url ?? URL(string: String()))
           case .video(let mediaItem):
               hasher.combine(mediaItem.placeholderImage)
-          case .location(let locationItem):
-              hasher.combine(locationItem.location)
           case .emoji(let string):
               hasher.combine(string)
           case .contact(let contactItem):

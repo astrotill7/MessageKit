@@ -70,7 +70,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     
     lazy open var photoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
     lazy open var videoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
-    lazy open var contactMessageSizeCalculator = ContactMessageSizeCalculator(layout: self)
     lazy open var typingIndicatorSizeCalculator = TypingCellSizeCalculator(layout: self)
     
     /// A method that by default checks if the section is the last in the
@@ -155,13 +154,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
         case .video:
             return messagesLayoutDelegate
                 .videoCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ?? videoMessageSizeCalculator
-        case .contact:
-            return messagesLayoutDelegate
-                .contactCellSizeCalculator(
-                    for: message,
-                    at: indexPath,
-                    in: messagesCollectionView
-                ) ?? contactMessageSizeCalculator
         case .custom:
             return messagesLayoutDelegate.customCellSizeCalculator(
                 for: message,
@@ -183,7 +175,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
             emojiMessageSizeCalculator,
             photoMessageSizeCalculator,
             videoMessageSizeCalculator,
-            contactMessageSizeCalculator,
         ]
     }
     

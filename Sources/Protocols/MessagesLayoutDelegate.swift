@@ -225,20 +225,6 @@ public protocol MessagesLayoutDelegate: AnyObject {
     at indexPath: IndexPath,
     in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
 
-  /// Contact cell size calculator for messages with MessageType.contact.
-  ///
-  /// - Parameters:
-  ///   - message: The contact message
-  ///   - indexPath: The `IndexPath` of the cell.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-  ///
-  /// - Note:
-  ///   The default implementation will return nil. You must override this method if you are using your own cell for messages with MessageType.contact.
-  func contactCellSizeCalculator(
-    for message: MessageType,
-    at indexPath: IndexPath,
-    in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
-
   /// Custom cell size calculator for messages with MessageType.custom.
   ///
   /// - Parameters:
@@ -339,15 +325,6 @@ extension MessagesLayoutDelegate {
   }
 
   public func videoCellSizeCalculator(
-    for _: MessageType,
-    at _: IndexPath,
-    in _: MessagesCollectionView)
-    -> CellSizeCalculator?
-  {
-    nil
-  }
-
-  public func contactCellSizeCalculator(
     for _: MessageType,
     at _: IndexPath,
     in _: MessagesCollectionView)

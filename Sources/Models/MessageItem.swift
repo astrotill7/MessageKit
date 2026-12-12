@@ -33,8 +33,6 @@ public struct MessageItem: Hashable, Sendable {
               hasher.combine(mediaItem.placeholderImage)
           case .emoji(let string):
               hasher.combine(string)
-          case .contact(let contactItem):
-              hasher.combine(contactItem.displayName)
           case .custom(let value):
               return
           }

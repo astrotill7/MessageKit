@@ -49,9 +49,6 @@ public enum MessageKind {
   /// An emoji message.
   case emoji(String)
 
-  /// An audio message.
-  case audio(AudioItem)
-
   /// A contact message.
   case contact(ContactItem)
 

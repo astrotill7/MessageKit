@@ -35,8 +35,6 @@ public struct MessageItem: Hashable, Sendable {
               hasher.combine(locationItem.location)
           case .emoji(let string):
               hasher.combine(string)
-          case .audio(let audioItem):
-              hasher.combine(audioItem.url)
           case .contact(let contactItem):
               hasher.combine(contactItem.displayName)
           case .custom(let value):

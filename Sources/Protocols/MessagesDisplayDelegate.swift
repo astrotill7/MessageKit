@@ -199,50 +199,6 @@ public protocol MessagesDisplayDelegate: AnyObject {
         for message: MessageType,
         at indexPath: IndexPath,
         in messagesCollectionView: MessagesCollectionView)
-    
-    // MARK: - Audio Message
-    
-    /// Used to configure the audio cell UI:
-    ///     1. play button selected state;
-    ///     2. progressView progress;
-    ///     3. durationLabel text;
-    ///
-    /// - Parameters:
-    ///   - cell: The `AudioMessageCell` that needs to be configure.
-    ///   - message: The `MessageType` that configures the cell.
-    ///
-    /// - Note:
-    ///   This protocol method is called by MessageKit every time an audio cell needs to be configure
-    func configureAudioCell(_ cell: AudioMessageCell, message: MessageType)
-    
-    /// Specifies the tint color of play button and progress bar for an `AudioMessageCell`.
-    ///
-    /// - Parameters:
-    ///   - message: A `MessageType` with a `MessageKind` case of `.audio` to which the color will apply.
-    ///   - indexPath: The `IndexPath` of the cell.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-    ///
-    /// - Note:
-    ///   The default value returned by this method is UIColor.sendButtonBlue
-    func audioTintColor(for message: MessageType, at indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView)
-    -> UIColor
-    
-    /// Used to format the audio sound duration in a readable string
-    ///
-    /// - Parameters:
-    ///   - duration: The audio sound duration is seconds.
-    ///   - audioCell: The `AudioMessageCell` that ask for formated duration.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-    ///
-    /// - Note:
-    ///   The default value is computed like fallow:
-    ///     1. return the time as 0:ss if duration is up to 59 seconds                         (e.g. 0:03     means 0 minutes and 3 seconds)
-    ///     2. return the time as m:ss if duration is greater than 59 and lower than 3600      (e.g. 12:23    means 12 minutes and 23 seconds)
-    ///     3. return the time as h:mm:ss for anything longer that 3600 seconds                (e.g. 1:19:08  means 1 hour 19 minutes and 8 seconds)
-    func audioProgressTextFormat(
-        _ duration: Float,
-        for audioCell: AudioMessageCell,
-        in messageCollectionView: MessagesCollectionView) -> String
 }
 
 extension MessagesDisplayDelegate {
@@ -357,46 +313,4 @@ extension MessagesDisplayDelegate {
         for _: MessageType,
         at _: IndexPath,
         in _: MessagesCollectionView) { }
-    
-    // MARK: - Audio Message Defaults
-    
-    public func configureAudioCell(_: AudioMessageCell, message _: MessageType) { }
-    
-    public func audioTintColor(
-        for message: MessageType,
-        at _: IndexPath,
-        in messagesCollectionView: MessagesCollectionView)
-    -> UIColor
-    {
-        if let dataSource = messagesCollectionView.diffableMessagesDataSource {
-            return dataSource.isFromCurrentSender(
-                message: message
-            ) ? .outgoingAudioMessageTint : .incomingAudioMessageTint
-        }
-        guard let dataSource = messagesCollectionView.messagesDataSource else {
-            fatalError(MessageKitError.nilMessagesDataSource)
-        }
-        return dataSource.isFromCurrentSender(message: message) ? .outgoingAudioMessageTint : .incomingAudioMessageTint
-    }
-    
-    public func audioProgressTextFormat(_ duration: Float, for _: AudioMessageCell, in _: MessagesCollectionView) -> String {
-        var returnValue = "0:00"
-        // print the time as 0:ss if duration is up to 59 seconds
-        // print the time as m:ss if duration is up to 59:59 seconds
-        // print the time as h:mm:ss for anything longer
-        if duration < 60 {
-            returnValue = String(format: "0:%.02d", Int(duration.rounded(.up)))
-        } else if duration < 3600 {
-            returnValue = String(format: "%.02d:%.02d", Int(duration / 60), Int(duration) % 60)
-        } else if duration.isFinite {
-            let hours = Int(duration / 3600)
-            let remainingMinutesInSeconds = Int(duration) - hours * 3600
-            returnValue = String(
-                format: "%.02d:%.02d:%.02d",
-                hours,
-                Int(remainingMinutesInSeconds / 60),
-                Int(remainingMinutesInSeconds) % 60)
-        }
-        return returnValue
-    }
 }

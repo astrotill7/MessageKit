@@ -25,8 +25,6 @@ import UIKit
 // MARK: - ImageType
 
 public enum ImageType: String {
-  case play
-  case pause
   case disclosure
 }
 

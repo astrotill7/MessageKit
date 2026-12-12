@@ -35,10 +35,6 @@ extension UIColor {
 
   internal static var outgoingMessageLabel: UIColor { colorFromAssetBundle(named: "outgoingMessageLabel") }
 
-  internal static var incomingAudioMessageTint: UIColor { colorFromAssetBundle(named: "incomingAudioMessageTint") }
-
-  internal static var outgoingAudioMessageTint: UIColor { colorFromAssetBundle(named: "outgoingAudioMessageTint") }
-
   internal static var collectionViewBackground: UIColor { colorFromAssetBundle(named: "collectionViewBackground") }
 
   internal static var typingIndicatorDot: UIColor { colorFromAssetBundle(named: "typingIndicatorDot") }

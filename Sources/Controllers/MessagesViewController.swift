@@ -157,14 +157,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
         cell.configure(with: message, at: indexPath, and: messagesCollectionView)
         return cell
       }
-    case .audio:
-      if let cell = messagesDataSource.audioCell(for: message, at: indexPath, in: messagesCollectionView) {
-        return cell
-      } else {
-        let cell = messagesCollectionView.dequeueReusableCell(AudioMessageCell.self, for: indexPath)
-        cell.configure(with: message, at: indexPath, and: messagesCollectionView)
-        return cell
-      }
     case .contact:
       if let cell = messagesDataSource.contactCell(for: message, at: indexPath, in: messagesCollectionView) {
         return cell

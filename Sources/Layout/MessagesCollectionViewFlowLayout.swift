@@ -71,7 +71,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     lazy open var photoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
     lazy open var videoMessageSizeCalculator = MediaMessageSizeCalculator(layout: self)
     lazy open var locationMessageSizeCalculator = LocationMessageSizeCalculator(layout: self)
-    lazy open var audioMessageSizeCalculator = AudioMessageSizeCalculator(layout: self)
     lazy open var contactMessageSizeCalculator = ContactMessageSizeCalculator(layout: self)
     lazy open var typingIndicatorSizeCalculator = TypingCellSizeCalculator(layout: self)
     
@@ -161,9 +160,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
             return messagesLayoutDelegate
                 .locationCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ??
             locationMessageSizeCalculator
-        case .audio:
-            return messagesLayoutDelegate
-                .audioCellSizeCalculator(for: message, at: indexPath, in: messagesCollectionView) ?? audioMessageSizeCalculator
         case .contact:
             return messagesLayoutDelegate
                 .contactCellSizeCalculator(
@@ -193,7 +189,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
             photoMessageSizeCalculator,
             videoMessageSizeCalculator,
             locationMessageSizeCalculator,
-            audioMessageSizeCalculator,
             contactMessageSizeCalculator,
         ]
     }

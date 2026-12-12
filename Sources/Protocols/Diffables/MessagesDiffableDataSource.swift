@@ -93,14 +93,6 @@ public extension MessagesDiffableDataSource {
                 cell.configure(with: message, at: section, and: messagesCollectionView)
                 return cell
             }
-        case .audio:
-            if let cell = audioCell(for: message, at: section, in: messagesCollectionView) {
-                return cell
-            } else {
-                let cell = messagesCollectionView.dequeueReusableCell(AudioMessageCell.self, for: section)
-                cell.configure(with: message, at: section, and: messagesCollectionView)
-                return cell
-            }
         case .contact:
             if let cell = contactCell(for: message, at: section, in: messagesCollectionView) {
                 return cell

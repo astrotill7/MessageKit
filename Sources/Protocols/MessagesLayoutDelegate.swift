@@ -239,20 +239,6 @@ public protocol MessagesLayoutDelegate: AnyObject {
     at indexPath: IndexPath,
     in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
 
-  /// Audio cell size calculator for messages with MessageType.audio.
-  ///
-  /// - Parameters:
-  ///   - message: The audio message
-  ///   - indexPath: The `IndexPath` of the cell.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this cell will be displayed.
-  ///
-  /// - Note:
-  ///   The default implementation will return nil. You must override this method if you are using your own cell for messages with MessageType.audio.
-  func audioCellSizeCalculator(
-    for message: MessageType,
-    at indexPath: IndexPath,
-    in messagesCollectionView: MessagesCollectionView) -> CellSizeCalculator?
-
   /// Contact cell size calculator for messages with MessageType.contact.
   ///
   /// - Parameters:
@@ -376,15 +362,6 @@ extension MessagesLayoutDelegate {
   }
 
   public func locationCellSizeCalculator(
-    for _: MessageType,
-    at _: IndexPath,
-    in _: MessagesCollectionView)
-    -> CellSizeCalculator?
-  {
-    nil
-  }
-
-  public func audioCellSizeCalculator(
     for _: MessageType,
     at _: IndexPath,
     in _: MessagesCollectionView)

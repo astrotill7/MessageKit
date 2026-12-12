@@ -203,10 +203,6 @@ private class MockMessagesViewController: MessagesViewController, MessagesDispla
 
     var dataProvider: MockMessagesDataSource!
 
-    func heightForLocation(message _: MessageType, at _: IndexPath, with _: CGFloat, in _: MessagesCollectionView) -> CGFloat {
-        200
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -215,15 +211,6 @@ private class MockMessagesViewController: MessagesViewController, MessagesDispla
         messagesCollectionView.messagesDataSource = dataProvider
         messagesCollectionView.messagesLayoutDelegate = self
         messagesCollectionView.reloadData()
-    }
-
-    func snapshotOptionsForLocation(
-        message _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView)
-    -> LocationMessageSnapshotOptions
-    {
-        LocationMessageSnapshotOptions()
     }
 
     // MARK: Fileprivate

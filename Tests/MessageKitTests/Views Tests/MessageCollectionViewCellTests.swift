@@ -69,13 +69,5 @@ final class MessageContentCellTests: XCTestCase {
 
 extension MessageContentCellTests {
     private class MockMessagesDisplayDelegate: MessagesDisplayDelegate {
-        func snapshotOptionsForLocation(
-            message _: MessageType,
-            at _: IndexPath,
-            in _: MessagesCollectionView)
-        -> LocationMessageSnapshotOptions
-        {
-            LocationMessageSnapshotOptions()
-        }
     }
 }

@@ -26,58 +26,6 @@ import Foundation
 import UIKit
 @testable import MessageKit
 
-// MARK: - MockLocationItem
-
-struct MockLocationItem: LocationItem {
-  var location: CLLocation
-  var size: CGSize
-
-  init(location: CLLocation) {
-    self.location = location
-    size = CGSize(width: 240, height: 240)
-  }
-}
-
-// MARK: - MockMediaItem
-
-struct MockMediaItem: MediaItem {
-  var url: URL?
-  var image: UIImage?
-  var placeholderImage: UIImage
-  var size: CGSize
-
-  init(image: UIImage) {
-    self.image = image
-    size = CGSize(width: 240, height: 240)
-    placeholderImage = UIImage()
-  }
-}
-
-// MARK: - MockAudiotem
-
-private struct MockAudiotem: AudioItem {
-  var url: URL
-  var size: CGSize
-  var duration: Float
-
-  init(url: URL, duration: Float) {
-    self.url = url
-    size = CGSize(width: 160, height: 35)
-    self.duration = duration
-  }
-}
-
-// MARK: - MockLinkItem
-
-struct MockLinkItem: LinkItem {
-  let text: String?
-  let attributedText: NSAttributedString?
-  let url: URL
-  let title: String?
-  let teaser: String
-  let thumbnailImage: UIImage
-}
-
 // MARK: - MockMessage
 
 struct MockMessage: MessageType {
@@ -98,32 +46,8 @@ struct MockMessage: MessageType {
     self.init(kind: .attributedText(attributedText), user: user, messageId: messageId)
   }
 
-  init(image: UIImage, user: MockUser, messageId: String) {
-    let mediaItem = MockMediaItem(image: image)
-    self.init(kind: .photo(mediaItem), user: user, messageId: messageId)
-  }
-
-  init(thumbnail: UIImage, user: MockUser, messageId: String) {
-    let mediaItem = MockMediaItem(image: thumbnail)
-    self.init(kind: .video(mediaItem), user: user, messageId: messageId)
-  }
-
-  init(location: CLLocation, user: MockUser, messageId: String) {
-    let locationItem = MockLocationItem(location: location)
-    self.init(kind: .location(locationItem), user: user, messageId: messageId)
-  }
-
   init(emoji: String, user: MockUser, messageId: String) {
     self.init(kind: .emoji(emoji), user: user, messageId: messageId)
-  }
-
-  init(audioURL: URL, duration: Float, user: MockUser, messageId: String) {
-    let audioItem = MockAudiotem(url: audioURL, duration: duration)
-    self.init(kind: .audio(audioItem), user: user, messageId: messageId)
-  }
-
-  init(linkItem: LinkItem, user: MockUser, messageId: String) {
-    self.init(kind: .linkPreview(linkItem), user: user, messageId: messageId)
   }
 
   // MARK: Internal

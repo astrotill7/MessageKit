@@ -20,7 +20,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-import CoreLocation
 import XCTest
 @testable import MessageKit
 
@@ -119,111 +118,6 @@ final class MessagesViewControllerTests: XCTestCase {
         XCTAssertTrue(cell is TextMessageCell)
     }
 
-    func testCellForItemWithPhotoData_returnsMediaMessageCell() {
-        let messagesDataSource = MockMessagesDataSource()
-        let sut = makeSUT()
-        sut.messagesCollectionView.messagesDataSource = messagesDataSource
-        messagesDataSource.messages.append(MockMessage(
-            image: UIImage(),
-            user: messagesDataSource.senders[0],
-            messageId: "test_id"))
-
-        sut.messagesCollectionView.reloadData()
-
-        let cell = sut.messagesCollectionView.dataSource?.collectionView(
-            sut.messagesCollectionView,
-            cellForItemAt: IndexPath(item: 0, section: 0))
-
-        XCTAssertNotNil(cell)
-        XCTAssertTrue(cell is MediaMessageCell)
-    }
-
-    func testCellForItemWithVideoData_returnsMediaMessageCell() {
-        let messagesDataSource = MockMessagesDataSource()
-        let sut = makeSUT()
-        sut.messagesCollectionView.messagesDataSource = messagesDataSource
-        messagesDataSource.messages.append(MockMessage(
-            thumbnail: UIImage(),
-            user: messagesDataSource.senders[0],
-            messageId: "test_id"))
-
-        sut.messagesCollectionView.reloadData()
-
-        let cell = sut.messagesCollectionView.dataSource?.collectionView(
-            sut.messagesCollectionView,
-            cellForItemAt: IndexPath(item: 0, section: 0))
-
-        XCTAssertNotNil(cell)
-        XCTAssertTrue(cell is MediaMessageCell)
-    }
-
-    func testCellForItemWithLocationData_returnsLocationMessageCell() {
-        let messagesDataSource = MockMessagesDataSource()
-        let sut = makeSUT()
-        sut.messagesCollectionView.messagesDataSource = messagesDataSource
-        messagesDataSource.messages.append(MockMessage(
-            location: CLLocation(latitude: 60.0, longitude: 70.0),
-            user: messagesDataSource.senders[0],
-            messageId: "test_id"))
-
-        sut.messagesCollectionView.reloadData()
-
-        let cell = sut.messagesCollectionView.dataSource?.collectionView(
-            sut.messagesCollectionView,
-            cellForItemAt: IndexPath(item: 0, section: 0))
-
-        XCTAssertNotNil(cell)
-        XCTAssertTrue(cell is LocationMessageCell)
-    }
-
-    func testCellForItemWithAudioData_returnsAudioMessageCell() {
-        let messagesDataSource = MockMessagesDataSource()
-        let sut = makeSUT()
-        sut.messagesCollectionView.messagesDataSource = messagesDataSource
-        messagesDataSource.messages.append(MockMessage(
-            audioURL: URL(fileURLWithPath: ""),
-            duration: 4.0,
-            user: messagesDataSource.senders[0],
-            messageId: "test_id"))
-
-        sut.messagesCollectionView.reloadData()
-
-        let cell = sut.messagesCollectionView.dataSource?.collectionView(
-            sut.messagesCollectionView,
-            cellForItemAt: IndexPath(item: 0, section: 0))
-
-        XCTAssertNotNil(cell)
-        XCTAssertTrue(cell is AudioMessageCell)
-    }
-
-    func testCellForItemWithLinkPreviewData_returnsLinkPreviewMessageCell() {
-        let messagesDataSource = MockMessagesDataSource()
-        let sut = makeSUT()
-        sut.messagesCollectionView.messagesDataSource = messagesDataSource
-
-        let linkItem = MockLinkItem(
-            text: "https://link.test",
-            attributedText: nil,
-            url: URL(string: "https://github.com/MessageKit")!,
-            title: "Link Title",
-            teaser: "Link Teaser",
-            thumbnailImage: UIImage())
-
-        messagesDataSource.messages.append(MockMessage(
-            linkItem: linkItem,
-            user: messagesDataSource.senders[0],
-            messageId: "test_id"))
-
-        sut.messagesCollectionView.reloadData()
-
-        let cell = sut.messagesCollectionView.dataSource?.collectionView(
-            sut.messagesCollectionView,
-            cellForItemAt: IndexPath(item: 0, section: 0))
-
-        XCTAssertNotNil(cell)
-        XCTAssertTrue(cell is LinkPreviewMessageCell)
-    }
-
     // MARK: - Setups
 
     func testSubviewsSetup() {
@@ -268,22 +162,4 @@ final class MessagesViewControllerTests: XCTestCase {
 // MARK: - MockLayoutDelegate
 
 private class MockLayoutDelegate: MessagesLayoutDelegate, MessagesDisplayDelegate {
-    // MARK: - LocationMessageLayoutDelegate
-
-    func heightForLocation(message _: MessageType, at _: IndexPath, with _: CGFloat, in _: MessagesCollectionView) -> CGFloat {
-        0.0
-    }
-
-    func heightForMedia(message _: MessageType, at _: IndexPath, with _: CGFloat, in _: MessagesCollectionView) -> CGFloat {
-        10.0
-    }
-
-    func snapshotOptionsForLocation(
-        message _: MessageType,
-        at _: IndexPath,
-        in _: MessagesCollectionView)
-    -> LocationMessageSnapshotOptions
-    {
-        LocationMessageSnapshotOptions()
-    }
 }

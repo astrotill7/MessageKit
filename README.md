@@ -10,6 +10,8 @@ A private, stripped-down fork of [MessageKit](https://github.com/MessageKit/Mess
 ## Removed from upstream
 
 - Example app, README images (`Assets`), `Documentation`, CI and tooling files (`.github`, `Dangerfile`, `Gemfile`, `Makefile`, `Scripts`, `.spi.yml`), `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+- Message kinds: link preview, audio, location, contact, photo and video, with their cells, size calculators, item protocols, assets and delegate hooks. `MessageKind` is now `text`, `attributedText`, `emoji` and `custom`.
+- Deprecation shims (`MessageKit+Availability.swift`).
 
 Later removals are added to this list as they land. Everything removed is in this branch's history.
 
@@ -21,7 +23,7 @@ Plan and audit (Dom's workspace, not in this repo): `dom_workspace/session_logs/
 xcodebuild test -scheme MessageKit -destination 'platform=iOS Simulator,name=<simulator>'
 ```
 
-The package's own tests do not compile yet (`MessageKind` is not `Sendable`); that is fixed when the unused message kinds are removed.
+`MessageKind` is `@unchecked Sendable` because `attributedText` carries an `NSAttributedString`; the `custom` payload must be `Sendable`.
 
 ## Licence
 

@@ -16,7 +16,7 @@ struct TypingIndicatorItem: MessageType {
     let sender: any SenderType = TypingSender()
     let messageId: String = String()
     let sentDate: Date = Date()
-    nonisolated(unsafe) let kind: MessageKind = .custom(nil)
+    let kind: MessageKind = .custom(nil)
 }
 
 @MainActor

@@ -52,10 +52,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     open override class var layoutAttributesClass: AnyClass {
         MessagesCollectionViewLayoutAttributes.self
     }
-    override open func prepare() {
-        super.prepare()
-        
-    }
     
     // MARK: - Cell Sizing
     

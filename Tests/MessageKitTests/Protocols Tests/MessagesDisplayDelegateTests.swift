@@ -127,14 +127,6 @@ final class MessagesDisplayDelegateTests: XCTestCase {
 
         XCTAssertTrue(result)
     }
-
-    func testMessageHeaderView_isNotNil() {
-        let sut = makeSUT()
-        let indexPath = IndexPath(item: 0, section: 1)
-        XCTAssert(sut.dataProvider != nil)
-        let headerView = sut.messageHeaderView(for: indexPath, in: sut.messagesCollectionView)
-        XCTAssertNotNil(headerView)
-    }
 }
 
 // MARK: - TextMessageDisplayDelegateTests

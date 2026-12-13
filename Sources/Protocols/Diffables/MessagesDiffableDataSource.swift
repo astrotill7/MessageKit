@@ -23,12 +23,6 @@ public protocol MessagesDiffableDataSource: MessagesDataSource, Sendable {
         for item: MessageItem
     ) -> UICollectionViewCell?
     
-    func provideSupplementaryViewConfiguration(
-        _ collectionView: UICollectionView,
-        ofKind kind: String,
-        at indexPath: IndexPath
-    ) -> UICollectionReusableView?
-    
 }
 
 
@@ -80,35 +74,6 @@ public extension MessagesDiffableDataSource {
         case .custom:
             return customCell(for: message, at: section, in: messagesCollectionView)
         }
-    }
-    
-    func provideSupplementaryViewConfiguration(
-        _ collectionView: UICollectionView,
-        ofKind kind: String,
-        at indexPath: IndexPath
-    ) -> UICollectionReusableView? {
-        
-        guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
-            fatalError(MessageKitError.notMessagesCollectionView)
-        }
-        guard let displayDelegate = messagesCollectionView.messagesDisplayDelegate else {
-            fatalError(MessageKitError.nilMessagesDisplayDelegate)
-        }
-        switch kind {
-        case UICollectionView.elementKindSectionHeader:
-            return displayDelegate.messageHeaderView(
-                for: indexPath,
-                in: messagesCollectionView
-            )
-        case UICollectionView.elementKindSectionFooter:
-            return displayDelegate.messageFooterView(
-                for: indexPath,
-                in: messagesCollectionView
-            )
-        default:
-            return nil
-        }
-        
     }
     
 }

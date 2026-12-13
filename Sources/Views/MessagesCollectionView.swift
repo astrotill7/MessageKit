@@ -101,31 +101,6 @@ open class MessagesCollectionView: UICollectionView {
         setContentOffset(adjustedOffset, animated: animated)
     }
     
-    func isBottomOfCellVisible(
-        at indexPath: IndexPath
-    ) -> Bool {
-        guard let attributes = self.layoutAttributesForItem(at: indexPath) else {
-            return false
-        }
-        let cellBottom = attributes.frame.origin.y + attributes.frame.size.height
-        let visibleBottom = self.contentOffset.y + self.bounds.size.height
-        return cellBottom <= visibleBottom
-    }
-    
-    public func dataSourceSnapshotItemsVisible() {
-        let visibleRect = CGRect(origin: contentOffset, size: bounds.size)
-        let visiblePoint = CGPoint(x: visibleRect.midX, y: visibleRect.midY)
-        let visibleIndexPath = indexPathForItem(at: visiblePoint)
-        guard let indexPath = visibleIndexPath else { return }
-        if isBottomOfCellVisible(at: indexPath){
-            let snapshot = diffableMessagesDataSource?.dataSource.snapshot()
-            guard let item = snapshot?.itemIdentifiers[indexPath.item] else { return }
-            
-            print("Visible item: \(item)")
-        } else {
-            print("No visible item")
-        }
-    }
     public func reloadDataAndKeepOffset() {
         // stop scrolling
         setContentOffset(contentOffset, animated: false)
@@ -161,56 +136,12 @@ open class MessagesCollectionView: UICollectionView {
         register(cellClass, forCellWithReuseIdentifier: String(describing: T.self))
     }
     
-    /// Registers a reusable view for a specific SectionKind
-    public func register<T: UICollectionReusableView>(_ reusableViewClass: T.Type, forSupplementaryViewOfKind kind: String) {
-        register(
-            reusableViewClass,
-            forSupplementaryViewOfKind: kind,
-            withReuseIdentifier: String(describing: T.self))
-    }
-    
-    /// Registers a nib with reusable view for a specific SectionKind
-    public func register<T: UICollectionReusableView>(
-        _ nib: UINib? = UINib(nibName: String(describing: T.self), bundle: nil),
-        headerFooterClassOfNib _: T.Type,
-        forSupplementaryViewOfKind kind: String)
-    {
-        register(
-            nib,
-            forSupplementaryViewOfKind: kind,
-            withReuseIdentifier: String(describing: T.self))
-    }
-    
     /// Generically dequeues a cell of the correct type allowing you to avoid scattering your code with guard-let-else-fatal
     public func dequeueReusableCell<T: UICollectionViewCell>(_ cellClass: T.Type, for indexPath: IndexPath) -> T {
         guard let cell = dequeueReusableCell(withReuseIdentifier: String(describing: T.self), for: indexPath) as? T else {
             fatalError("Unable to dequeue \(String(describing: cellClass)) with reuseId of \(String(describing: T.self))")
         }
         return cell
-    }
-    
-    /// Generically dequeues a header of the correct type allowing you to avoid scattering your code with guard-let-else-fatal
-    public func dequeueReusableHeaderView<T: UICollectionReusableView>(_ viewClass: T.Type, for indexPath: IndexPath) -> T {
-        let view = dequeueReusableSupplementaryView(
-            ofKind: UICollectionView.elementKindSectionHeader,
-            withReuseIdentifier: String(describing: T.self),
-            for: indexPath)
-        guard let viewType = view as? T else {
-            fatalError("Unable to dequeue \(String(describing: viewClass)) with reuseId of \(String(describing: T.self))")
-        }
-        return viewType
-    }
-    
-    /// Generically dequeues a footer of the correct type allowing you to avoid scattering your code with guard-let-else-fatal
-    public func dequeueReusableFooterView<T: UICollectionReusableView>(_ viewClass: T.Type, for indexPath: IndexPath) -> T {
-        let view = dequeueReusableSupplementaryView(
-            ofKind: UICollectionView.elementKindSectionFooter,
-            withReuseIdentifier: String(describing: T.self),
-            for: indexPath)
-        guard let viewType = view as? T else {
-            fatalError("Unable to dequeue \(String(describing: viewClass)) with reuseId of \(String(describing: T.self))")
-        }
-        return viewType
     }
     
     // MARK: Internal
@@ -274,8 +205,6 @@ open class MessagesCollectionView: UICollectionView {
     private func registerReusableViews() {
         register(TextMessageCell.self)
         register(TypingIndicatorCell.self)
-        register(MessageReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader)
-        register(MessageReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter)
     }
     
     private func setupGestureRecognizers() {

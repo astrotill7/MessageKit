@@ -12,6 +12,7 @@ A private, stripped-down fork of [MessageKit](https://github.com/MessageKit/Mess
 - Example app, README images (`Assets`), `Documentation`, CI and tooling files (`.github`, `Dangerfile`, `Gemfile`, `Makefile`, `Scripts`, `.spi.yml`), `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
 - Message kinds: link preview, audio, location, contact, photo and video, with their cells, size calculators, item protocols, assets and delegate hooks. `MessageKind` is now `text`, `attributedText`, `emoji` and `custom`.
 - Deprecation shims (`MessageKit+Availability.swift`).
+- Section headers and footers (`MessageReusableView`, the header and footer hooks on the display and layout delegates, and their register and dequeue helpers).
 
 Later removals are added to this list as they land. Everything removed is in this branch's history.
 

@@ -146,30 +146,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     }
   }
 
-  open func collectionView(
-    _ collectionView: UICollectionView,
-    viewForSupplementaryElementOfKind kind: String,
-    at indexPath: IndexPath)
-    -> UICollectionReusableView
-  {
-    guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-
-    guard let displayDelegate = messagesCollectionView.messagesDisplayDelegate else {
-      fatalError(MessageKitError.nilMessagesDisplayDelegate)
-    }
-
-    switch kind {
-    case UICollectionView.elementKindSectionHeader:
-      return displayDelegate.messageHeaderView(for: indexPath, in: messagesCollectionView)
-    case UICollectionView.elementKindSectionFooter:
-      return displayDelegate.messageFooterView(for: indexPath, in: messagesCollectionView)
-    default:
-      fatalError(MessageKitError.unrecognizedSectionKind)
-    }
-  }
-
   // MARK: - UICollectionViewDelegateFlowLayout
 
   open func collectionView(
@@ -182,45 +158,9 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     return messagesFlowLayout.sizeForItem(at: indexPath)
   }
 
-  open func collectionView(
-    _ collectionView: UICollectionView,
-    layout _: UICollectionViewLayout,
-    referenceSizeForHeaderInSection section: Int)
-    -> CGSize
-  {
-    guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-    guard let layoutDelegate = messagesCollectionView.messagesLayoutDelegate else {
-      fatalError(MessageKitError.nilMessagesLayoutDelegate)
-    }
-    if isSectionReservedForTypingIndicator(section) {
-      return .zero
-    }
-    return layoutDelegate.headerViewSize(for: section, in: messagesCollectionView)
-  }
-
   open func collectionView(_: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt _: IndexPath) {
     guard let cell = cell as? TypingIndicatorCell else { return }
     cell.typingBubble.startAnimating()
-  }
-
-  open func collectionView(
-    _ collectionView: UICollectionView,
-    layout _: UICollectionViewLayout,
-    referenceSizeForFooterInSection section: Int)
-    -> CGSize
-  {
-    guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-    guard let layoutDelegate = messagesCollectionView.messagesLayoutDelegate else {
-      fatalError(MessageKitError.nilMessagesLayoutDelegate)
-    }
-    if isSectionReservedForTypingIndicator(section) {
-      return .zero
-    }
-    return layoutDelegate.footerViewSize(for: section, in: messagesCollectionView)
   }
 
   open func collectionView(_: UICollectionView, shouldShowMenuForItemAt indexPath: IndexPath) -> Bool {

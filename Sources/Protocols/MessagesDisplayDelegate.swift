@@ -59,21 +59,6 @@ public protocol MessagesDisplayDelegate: AnyObject {
     func backgroundColor(for message: MessageType, at indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView)
     -> UIColor
     
-    /// The section header to use for a given `IndexPath`.
-    ///
-    /// - Parameters:
-    ///   - message: The `MessageType` that will be displayed for this header.
-    ///   - indexPath: The `IndexPath` of the header.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this header will be displayed.
-    func messageHeaderView(for indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView) -> MessageReusableView
-    
-    /// The section footer to use for a given `IndexPath`.
-    ///
-    /// - Parameters:
-    ///   - indexPath: The `IndexPath` of the footer.
-    ///   - messagesCollectionView: The `MessagesCollectionView` in which this footer will be displayed.
-    func messageFooterView(for indexPath: IndexPath, in messagesCollectionView: MessagesCollectionView) -> MessageReusableView
-    
     /// Used to configure the `AvatarView`‘s image in a `MessageContentCell` class.
     ///
     /// - Parameters:
@@ -173,22 +158,6 @@ extension MessagesDisplayDelegate {
             }
             return dataSource.isFromCurrentSender(message: message) ? .outgoingMessageBackground : .incomingMessageBackground
         }
-    }
-    
-    public func messageHeaderView(
-        for indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView)
-    -> MessageReusableView
-    {
-        messagesCollectionView.dequeueReusableHeaderView(MessageReusableView.self, for: indexPath)
-    }
-    
-    public func messageFooterView(
-        for indexPath: IndexPath,
-        in messagesCollectionView: MessagesCollectionView)
-    -> MessageReusableView
-    {
-        messagesCollectionView.dequeueReusableFooterView(MessageReusableView.self, for: indexPath)
     }
     
     public func configureAvatarView(_ avatarView: AvatarView, for _: MessageType, at _: IndexPath, in _: MessagesCollectionView) {

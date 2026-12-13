@@ -29,26 +29,6 @@ import UIKit
 /// the size and layout of a `MessageCollectionViewCell` and its contents.
 @MainActor
 public protocol MessagesLayoutDelegate: AnyObject {
-  /// Specifies the size to use for a header view.
-  ///
-  /// - Parameters:
-  ///   - section: The section number of the header.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this header will be displayed.
-  ///
-  /// - Note:
-  ///   The default value returned by this method is a size of `GGSize.zero`.
-  func headerViewSize(for section: Int, in messagesCollectionView: MessagesCollectionView) -> CGSize
-
-  /// Specifies the size to use for a footer view.
-  ///
-  /// - Parameters:
-  ///   - section: The section number of the footer.
-  ///   - messagesCollectionView: The `MessagesCollectionView` in which this footer will be displayed.
-  ///
-  /// - Note:
-  ///   The default value returned by this method is a size of `GGSize.zero`.
-  func footerViewSize(for section: Int, in messagesCollectionView: MessagesCollectionView) -> CGSize
-
   /// Specifies the size to use for a typing indicator view.
   ///
   /// - Parameters:
@@ -213,14 +193,6 @@ public protocol MessagesLayoutDelegate: AnyObject {
 }
 
 extension MessagesLayoutDelegate {
-  public func headerViewSize(for _: Int, in _: MessagesCollectionView) -> CGSize {
-    .zero
-  }
-
-  public func footerViewSize(for _: Int, in _: MessagesCollectionView) -> CGSize {
-    .zero
-  }
-
   public func typingIndicatorViewSize(for layout: MessagesCollectionViewFlowLayout) -> CGSize {
     let collectionViewWidth = layout.messagesCollectionView.bounds.width
     let contentInset = layout.messagesCollectionView.contentInset

@@ -52,33 +52,30 @@ final class MessagesViewControllerTests: XCTestCase {
         XCTAssertEqual(sut.messagesCollectionView.numberOfSections, 0)
     }
 
-    func testNumberOfSection_isNumberOfMessages() {
+    func testNumberOfSection_isNumberOfMessages() async {
         let messagesDataSource = MockMessagesDataSource()
         let sut = makeSUT()
         sut.messagesCollectionView.messagesDataSource = messagesDataSource
         messagesDataSource.messages = makeMessages(for: messagesDataSource.senders)
 
-        sut.messagesCollectionView.reloadData()
+        await messagesDataSource.show(in: sut.messagesCollectionView)
 
-        let count = sut.messagesCollectionView.numberOfSections
-        let expectedCount = messagesDataSource.numberOfSections(in: sut.messagesCollectionView)
-
-        XCTAssertEqual(count, expectedCount)
+        XCTAssertEqual(sut.messagesCollectionView.numberOfSections, messagesDataSource.messages.count)
     }
 
-    func testNumberOfItemInSection_isOne() {
+    func testNumberOfItemInSection_isOne() async {
         let messagesDataSource = MockMessagesDataSource()
         let sut = makeSUT()
         sut.messagesCollectionView.messagesDataSource = messagesDataSource
         messagesDataSource.messages = makeMessages(for: messagesDataSource.senders)
 
-        sut.messagesCollectionView.reloadData()
+        await messagesDataSource.show(in: sut.messagesCollectionView)
 
         XCTAssertEqual(sut.messagesCollectionView.numberOfItems(inSection: 0), 1)
         XCTAssertEqual(sut.messagesCollectionView.numberOfItems(inSection: 1), 1)
     }
 
-    func testCellForItemWithTextData_returnsTextMessageCell() {
+    func testCellForItemWithTextData_returnsTextMessageCell() async {
         let messagesDataSource = MockMessagesDataSource()
         let sut = makeSUT()
         sut.messagesCollectionView.messagesDataSource = messagesDataSource
@@ -87,7 +84,7 @@ final class MessagesViewControllerTests: XCTestCase {
             user: messagesDataSource.senders[0],
             messageId: "test_id"))
 
-        sut.messagesCollectionView.reloadData()
+        await messagesDataSource.show(in: sut.messagesCollectionView)
 
         let cell = sut.messagesCollectionView.dataSource?.collectionView(
             sut.messagesCollectionView,
@@ -97,7 +94,7 @@ final class MessagesViewControllerTests: XCTestCase {
         XCTAssertTrue(cell is TextMessageCell)
     }
 
-    func testCellForItemWithAttributedTextData_returnsTextMessageCell() {
+    func testCellForItemWithAttributedTextData_returnsTextMessageCell() async {
         let messagesDataSource = MockMessagesDataSource()
         let sut = makeSUT()
         sut.messagesCollectionView.messagesDataSource = messagesDataSource
@@ -108,7 +105,7 @@ final class MessagesViewControllerTests: XCTestCase {
             user: messagesDataSource.senders[0],
             messageId: "test_id"))
 
-        sut.messagesCollectionView.reloadData()
+        await messagesDataSource.show(in: sut.messagesCollectionView)
 
         let cell = sut.messagesCollectionView.dataSource?.collectionView(
             sut.messagesCollectionView,
@@ -129,7 +126,8 @@ final class MessagesViewControllerTests: XCTestCase {
         let controller = MessagesViewController()
         controller.view.layoutIfNeeded()
         XCTAssertTrue(controller.messagesCollectionView.delegate is MessagesViewController)
-        XCTAssertTrue(controller.messagesCollectionView.dataSource is MessagesViewController)
+        XCTAssertTrue(
+            controller.messagesCollectionView.dataSource is UICollectionViewDiffableDataSource<MessageSection, MessageItem>)
     }
 
     func testDefaultPropertyValues() {

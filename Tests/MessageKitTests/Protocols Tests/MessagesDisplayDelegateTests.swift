@@ -202,7 +202,6 @@ private class MockMessagesViewController: MessagesViewController, MessagesDispla
         messagesCollectionView.messagesDisplayDelegate = self
         messagesCollectionView.messagesDataSource = dataProvider
         messagesCollectionView.messagesLayoutDelegate = self
-        messagesCollectionView.reloadData()
     }
 
     // MARK: Fileprivate

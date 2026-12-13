@@ -5,18 +5,18 @@
 //  Created by Dominique Tillman on 3/18/25.
 //
 
-import UIKit
+import Foundation
 
+/// Identifies a section of a `MessagesCollectionView`. Two sections are the same section
+/// when their ids are equal.
 public struct MessageSection: Hashable, Sendable {
-    public let date: Date
-    public let identifier: String
     
-    public init(date: Date, identifier: String) {
-        self.date = date
-        self.identifier = identifier
-    }
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(identifier)
-        hasher.combine(date)
+    private static let TYPING_INDICATOR_ID = "messagekit.typing-indicator"
+    static let typingIndicator = MessageSection(id: TYPING_INDICATOR_ID)
+    
+    public let id: String
+
+    public init(id: String) {
+        self.id = id
     }
 }

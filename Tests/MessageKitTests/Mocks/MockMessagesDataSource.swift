@@ -39,11 +39,11 @@ class MockMessagesDataSource: MessagesDataSource {
         currentUser
     }
 
-    func numberOfSections(in _: MessagesCollectionView) -> Int {
-        messages.count
-    }
-
-    func messageForItem(at indexPath: IndexPath, in _: MessagesCollectionView) -> MessageType {
-        messages[indexPath.section]
+    /// Shows `messages` in the collection view, one section per message.
+    func show(in messagesCollectionView: MessagesCollectionView) async {
+        let sections = messages.map {
+            SnapshotSection(identifier: MessageSection(id: $0.messageId), messages: [$0])
+        }
+        await messagesCollectionView.snapshotController.setSections(sections, animated: false)
     }
 }

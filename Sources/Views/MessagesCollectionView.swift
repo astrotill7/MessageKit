@@ -33,6 +33,8 @@ open class MessagesCollectionView: UICollectionView {
         backgroundColor = .collectionViewBackground
         registerReusableViews()
         setupGestureRecognizers()
+        // Created now so that the collection view has its data source from the start
+        _ = snapshotController
     }
     
     required public init?(coder _: NSCoder) {
@@ -49,8 +51,6 @@ open class MessagesCollectionView: UICollectionView {
     
     open weak var messagesDataSource: MessagesDataSource?
     
-    open weak var diffableMessagesDataSource: MessagesDiffableDataSource?
-    
     open weak var messagesDisplayDelegate: MessagesDisplayDelegate?
     
     open weak var messagesLayoutDelegate: MessagesLayoutDelegate?
@@ -58,7 +58,7 @@ open class MessagesCollectionView: UICollectionView {
     open weak var messageCellDelegate: MessageCellDelegate?
     
     open var isTypingIndicatorHidden: Bool {
-        messagesCollectionViewFlowLayout.isTypingIndicatorViewHidden
+        !snapshotController.isTypingIndicatorVisible
     }
     
     open var messagesCollectionViewFlowLayout: MessagesCollectionViewFlowLayout {
@@ -83,7 +83,7 @@ open class MessagesCollectionView: UICollectionView {
     
     // NOTE: It's possible for small content size this wouldn't work - https://github.com/MessageKit/MessageKit/issues/725
     public func scrollToLastItem(at pos: UICollectionView.ScrollPosition = .bottom, animated: Bool = true) {
-        guard let indexPathForLastItem = indexPathForLastItem else { return }
+        guard let indexPathForLastItem = snapshotController.indexPathForLastItem else { return }
         // Store the current content offset
         let originalOffset = contentOffset
         // Scroll to the item without animation to get the desired offset
@@ -119,11 +119,10 @@ open class MessagesCollectionView: UICollectionView {
         setContentOffset(newOffset, animated: false)
     }
     
-    /// A method that by default checks if the section is the last in the
-    /// `messagesCollectionView` and that `isTypingIndicatorViewHidden`
-    /// is FALSE
-    ///
-    /// - Parameter section
+    /// Owns this collection view's data source. All changes to the messages on screen,
+    /// and to the typing indicator, go through it.
+    public private(set) lazy var snapshotController = MessagesSnapshotController(collectionView: self)
+    
     /// - Returns: A Boolean indicating if the TypingIndicator should be presented at the given section
     public func isSectionReservedForTypingIndicator(_ section: Int) -> Bool {
         messagesCollectionViewFlowLayout.isSectionReservedForTypingIndicator(section)
@@ -150,55 +149,7 @@ open class MessagesCollectionView: UICollectionView {
     /// The default value of this property is `false`.
     internal var showMessageTimestampOnSwipeLeft = false
     
-    // MARK: - Typing Indicator API
-    
-    /// Notifies the layout that the typing indicator will change state
-    ///
-    /// - Parameters:
-    ///   - isHidden: A Boolean value that is to be the new state of the typing indicator
-    internal func setTypingIndicatorViewHidden(_ isHidden: Bool) {
-        messagesCollectionViewFlowLayout.setTypingIndicatorViewHidden(isHidden)
-    }
-    
     // MARK: Private
-    
-    private var indexPathForLastItem: IndexPath? {
-        
-        if(diffableMessagesDataSource != nil) {
-            return scrollToItemInDiffableDataSource()
-        }
-        
-        guard numberOfSections > 0 else { return nil }
-        
-        for offset in 1 ... numberOfSections {
-            let section = numberOfSections - offset
-            let lastItem = numberOfItems(inSection: section) - 1
-            if lastItem >= 0 {
-                return IndexPath(item: lastItem, section: section)
-            }
-        }
-        return nil
-    }
-    
-    
-    
-    private func scrollToItemInDiffableDataSource() -> IndexPath? {
-        guard let diffableDataSource = diffableMessagesDataSource?.dataSource,
-              diffableDataSource.snapshot().numberOfSections > 0 else {
-            return nil
-        }
-        let sectionCount = diffableDataSource.snapshot().numberOfSections
-        for offset in 1...sectionCount {
-            let section = sectionCount - offset
-            if let last = diffableDataSource.snapshot().sectionIdentifiers.last {
-                let lastItem = diffableDataSource.snapshot().numberOfItems(inSection: last) - 1
-                if lastItem >= 0 {
-                    return IndexPath(item: lastItem, section: section)
-                }
-            }
-        }
-        return nil
-    }
     
     // MARK: - Methods
     

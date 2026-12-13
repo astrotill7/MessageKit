@@ -148,11 +148,6 @@ extension MessagesDisplayDelegate {
         case .emoji:
             return .clear
         default:
-            if let dataSource = messagesCollectionView.diffableMessagesDataSource {
-                return dataSource.isFromCurrentSender(
-                    message: message
-                ) ? .outgoingMessageBackground : .incomingMessageBackground
-            }
             guard let dataSource = messagesCollectionView.messagesDataSource else {
                 return .white
             }
@@ -175,9 +170,6 @@ extension MessagesDisplayDelegate {
     )
     -> UIColor
     {
-        if let dataSource = messagesCollectionView.diffableMessagesDataSource {
-            return dataSource.isFromCurrentSender(message: message) ? .outgoingMessageLabel : .incomingMessageLabel
-        }
         guard let dataSource = messagesCollectionView.messagesDataSource else {
             fatalError(MessageKitError.nilMessagesDataSource)
         }

@@ -27,7 +27,7 @@ import UIKit
 
 /// A subclass of `UIViewController` with a `MessagesCollectionView` object
 /// that is used to display conversation interfaces.
-open class MessagesViewController: UIViewController, UICollectionViewDelegateFlowLayout, UICollectionViewDataSource {
+open class MessagesViewController: UIViewController, UICollectionViewDelegateFlowLayout {
   // MARK: Lifecycle
 
   deinit {
@@ -88,62 +88,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
   open override func viewSafeAreaInsetsDidChange() {
     super.viewSafeAreaInsetsDidChange()
     updateMessageCollectionViewBottomInset()
-  }
-
-  // MARK: - UICollectionViewDataSource
-
-  open func numberOfSections(in collectionView: UICollectionView) -> Int {
-    guard let collectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-    let sections = collectionView.messagesDataSource?.numberOfSections(in: collectionView) ?? 0
-    return collectionView.isTypingIndicatorHidden ? sections : sections + 1
-  }
-
-  open func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-    guard let collectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-    if isSectionReservedForTypingIndicator(section) {
-      return 1
-    }
-    return collectionView.messagesDataSource?.numberOfItems(inSection: section, in: collectionView) ?? 0
-  }
-
-  /// Notes:
-  /// - If you override this method, remember to call MessagesDataSource's customCell(for:at:in:)
-  /// for MessageKind.custom messages, if necessary.
-  ///
-  /// - If you are using the typing indicator you will need to ensure that the section is not
-  /// reserved for it with `isSectionReservedForTypingIndicator` defined in
-  /// `MessagesCollectionViewFlowLayout`
-  open func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-    guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
-      fatalError(MessageKitError.notMessagesCollectionView)
-    }
-
-    guard let messagesDataSource = messagesCollectionView.messagesDataSource else {
-      fatalError(MessageKitError.nilMessagesDataSource)
-    }
-
-    if isSectionReservedForTypingIndicator(indexPath.section) {
-      return messagesDataSource.typingIndicator(at: indexPath, in: messagesCollectionView)
-    }
-
-    let message = messagesDataSource.messageForItem(at: indexPath, in: messagesCollectionView)
-
-    switch message.kind {
-    case .text, .attributedText, .emoji:
-      if let cell = messagesDataSource.textCell(for: message, at: indexPath, in: messagesCollectionView) {
-        return cell
-      } else {
-        let cell = messagesCollectionView.dequeueReusableCell(TextMessageCell.self, for: indexPath)
-        cell.configure(with: message, at: indexPath, and: messagesCollectionView)
-        return cell
-      }
-    case .custom:
-      return messagesDataSource.customCell(for: message, at: indexPath, in: messagesCollectionView)
-    }
   }
 
   // MARK: - UICollectionViewDelegateFlowLayout
@@ -252,10 +196,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
 
   private func setupDelegates() {
     messagesCollectionView.delegate = self
-    guard messagesCollectionView.diffableMessagesDataSource == nil else {
-        return
-    }
-    messagesCollectionView.dataSource = self
   }
 
   private func setupInputBar(for kind: MessageInputBarKind) {

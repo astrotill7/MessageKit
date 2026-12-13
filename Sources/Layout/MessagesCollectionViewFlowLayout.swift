@@ -65,19 +65,9 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     
     lazy open var typingIndicatorSizeCalculator = TypingCellSizeCalculator(layout: self)
     
-    /// A method that by default checks if the section is the last in the
-    /// `messagesCollectionView` and that `isTypingIndicatorViewHidden`
-    /// is FALSE
-    ///
-    /// - Parameter section
     /// - Returns: A Boolean indicating if the TypingIndicator should be presented at the given section
     open func isSectionReservedForTypingIndicator(_ section: Int) -> Bool {
-        if let messagesDataSource = messagesCollectionView.diffableMessagesDataSource {
-            let numberOfSections = messagesDataSource.dataSource.snapshot().numberOfSections
-            return !isTypingIndicatorViewHidden && section == numberOfSections - 1
-        }
-        return
-        !isTypingIndicatorViewHidden && section == messagesCollectionView.numberOfSections - 1
+        messagesCollectionView.snapshotController.isTypingIndicatorSection(section)
     }
     
     // MARK: - Attributes
@@ -165,8 +155,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     
     // MARK: Public
     
-    public private(set) var isTypingIndicatorViewHidden = true
-    
     /// The `MessagesCollectionView` that owns this layout object.
     public var messagesCollectionView: MessagesCollectionView {
         guard let messagesCollectionView = collectionView as? MessagesCollectionView else {
@@ -177,7 +165,7 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     
     /// The `MessagesDataSource` for the layout's collection view.
     public var messagesDataSource: MessagesDataSource {
-        guard let messagesDataSource = messagesCollectionView.messagesDataSource ?? messagesCollectionView.diffableMessagesDataSource else {
+        guard let messagesDataSource = messagesCollectionView.messagesDataSource else {
             fatalError(MessageKitError.nilMessagesDataSource)
         }
         return messagesDataSource
@@ -299,18 +287,6 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     /// Set `outgoingAccessoryViewPosition` of all `MessageSizeCalculator`s
     public func setMessageOutgoingAccessoryViewPosition(_ newPosition: AccessoryPosition) {
         messageSizeCalculators().forEach { $0.outgoingAccessoryViewPosition = newPosition }
-    }
-    
-    // MARK: Internal
-    
-    // MARK: - Typing Indicator API
-    
-    /// Notifies the layout that the typing indicator will change state
-    ///
-    /// - Parameters:
-    ///   - isHidden: A Boolean value that is to be the new state of the typing indicator
-    internal func setTypingIndicatorViewHidden(_ isHidden: Bool) {
-        isTypingIndicatorViewHidden = isHidden
     }
     
     // MARK: Private

@@ -5,36 +5,17 @@
 //  Created by Dominique Tillman on 3/18/25.
 //
 
-import UIKit
+import Foundation
 
+/// Identifies a message in a `MessagesCollectionView` by its `messageId`. The message
+/// itself is kept by `MessagesSnapshotController`, so a change of content is not a
+/// change of identity.
 public struct MessageItem: Hashable, Sendable {
-    
-    public let message: any MessageType
-    
-    public init(message: any MessageType) {
-        self.message = message
+    public let id: String
+
+    public init(id: String) {
+        self.id = id
     }
-    
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(message.messageId)
-        hasher.combine(message.sentDate)
-        hashValueForKind(into: &hasher)
-    }
-    
-    public func hashValueForKind(into hasher: inout Hasher) {
-          switch message.kind {
-          case .text(let string):
-              hasher.combine(string)
-          case .attributedText(let nsAttributedString):
-              hasher.combine(nsAttributedString)
-          case .emoji(let string):
-              hasher.combine(string)
-          case .custom(let value):
-              return
-          }
-      }
-      
-      public static func == (lhs: MessageItem, rhs: MessageItem) -> Bool {
-          return lhs.hashValue == rhs.hashValue
-      }
+
+    static let typingIndicator = MessageItem(id: "messagekit.typing-indicator")
 }

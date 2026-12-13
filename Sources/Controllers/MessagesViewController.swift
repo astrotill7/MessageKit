@@ -31,7 +31,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
   // MARK: Lifecycle
 
   deinit {
-      NotificationCenter.default.removeObserver(self, name: UIMenuController.willShowMenuNotification, object: nil)
       MessageStyle.bubbleImageCache.removeAllObjects()
   }
 
@@ -80,7 +79,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     setupDelegates()
     addObservers()
     addKeyboardObservers()
-    addMenuControllerObservers()
     /// Layout input container view and update messagesCollectionViewInsets
     view.layoutIfNeeded()
   }
@@ -107,57 +105,68 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     cell.typingBubble.startAnimating()
   }
 
-  open func collectionView(_: UICollectionView, shouldShowMenuForItemAt indexPath: IndexPath) -> Bool {
-    guard let messagesDataSource = messagesCollectionView.messagesDataSource else { return false }
+  // MARK: - Context menu
 
-    if isSectionReservedForTypingIndicator(indexPath.section) {
-      return false
-    }
+  /// Long press on a text message offers Copy. Nothing for the typing indicator,
+  /// for custom kinds (they draw their own content and actions) or for a
+  /// multi-item selection. Override to add actions.
+  open func collectionView(
+    _: UICollectionView,
+    contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+    point _: CGPoint)
+    -> UIContextMenuConfiguration?
+  {
+    guard
+      indexPaths.count == 1,
+      let indexPath = indexPaths.first,
+      !isSectionReservedForTypingIndicator(indexPath.section),
+      let messagesDataSource = messagesCollectionView.messagesDataSource
+    else { return nil }
 
     let message = messagesDataSource.messageForItem(at: indexPath, in: messagesCollectionView)
+    guard let text = Self.copyableText(for: message.kind) else { return nil }
 
-    switch message.kind {
-    case .text, .attributedText, .emoji:
-      selectedIndexPathForMenu = indexPath
-      return true
-    default:
-      return false
-    }
+    return UIContextMenuConfiguration(actionProvider: { _ in
+      UIMenu(children: [
+        UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { _ in
+          UIPasteboard.general.string = text
+        },
+      ])
+    })
+  }
+
+  /// Lifts only the bubble, not the full-width row.
+  open func collectionView(
+    _: UICollectionView,
+    contextMenuConfiguration _: UIContextMenuConfiguration,
+    highlightPreviewForItemAt indexPath: IndexPath)
+    -> UITargetedPreview?
+  {
+    bubblePreview(at: indexPath)
   }
 
   open func collectionView(
     _: UICollectionView,
-    canPerformAction action: Selector,
-    forItemAt indexPath: IndexPath,
-    withSender _: Any?)
-    -> Bool
+    contextMenuConfiguration _: UIContextMenuConfiguration,
+    dismissalPreviewForItemAt indexPath: IndexPath)
+    -> UITargetedPreview?
   {
-    if isSectionReservedForTypingIndicator(indexPath.section) {
-      return false
-    }
-    return (action == NSSelectorFromString("copy:"))
-  }
-
-  open func collectionView(_: UICollectionView, performAction _: Selector, forItemAt indexPath: IndexPath, withSender _: Any?) {
-    guard let messagesDataSource = messagesCollectionView.messagesDataSource else {
-      fatalError(MessageKitError.nilMessagesDataSource)
-    }
-    let pasteBoard = UIPasteboard.general
-    let message = messagesDataSource.messageForItem(at: indexPath, in: messagesCollectionView)
-
-    switch message.kind {
-    case .text(let text), .emoji(let text):
-      pasteBoard.string = text
-    case .attributedText(let attributedText):
-      pasteBoard.string = attributedText.string
-    default:
-      break
-    }
+    bubblePreview(at: indexPath)
   }
 
   // MARK: Public
 
-  public var selectedIndexPathForMenu: IndexPath?
+  /// The text a long-press Copy puts on the pasteboard, or nil when the kind has none.
+  public static func copyableText(for kind: MessageKind) -> String? {
+    switch kind {
+    case .text(let text), .emoji(let text):
+      text
+    case .attributedText(let attributedText):
+      attributedText.string
+    case .custom:
+      nil
+    }
+  }
 
   // MARK: Internal
 
@@ -168,6 +177,17 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
   // MARK: Private
 
   // MARK: - Private methods
+
+  /// A preview of the bubble only. Nil (UIKit falls back to the whole cell)
+  /// when the cell is off screen or has no bubble.
+  private func bubblePreview(at indexPath: IndexPath) -> UITargetedPreview? {
+    guard let cell = messagesCollectionView.cellForItem(at: indexPath) as? MessageContentCell else {
+      return nil
+    }
+    let parameters = UIPreviewParameters()
+    parameters.backgroundColor = .clear
+    return UITargetedPreview(view: cell.messageContainerView, parameters: parameters)
+  }
 
   private func setupDefaults() {
     extendedLayoutIncludesOpaqueBars = true

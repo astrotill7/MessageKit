@@ -14,6 +14,7 @@ A private, stripped-down fork of [MessageKit](https://github.com/MessageKit/Mess
 - Deprecation shims (`MessageKit+Availability.swift`).
 - Section headers and footers (`MessageReusableView`, the header and footer hooks on the display and layout delegates, and their register and dequeue helpers).
 - The index-based data source path: `MessagesViewController` is no longer the collection view's `UICollectionViewDataSource`, `MessagesDataSource` no longer has `numberOfSections`, `numberOfItems` or a `messageForItem` requirement, and the separate `MessagesDiffableDataSource` protocol is gone.
+- The `UIMenuController` copy menu (`MessagesViewController+Menu.swift`, `selectedIndexPathForMenu` and the three menu callbacks deprecated since iOS 13). A long press on a text message now shows a context menu with Copy (`collectionView(_:contextMenuConfigurationForItemsAt:point:)`), lifting only the bubble.
 
 Later removals are added to this list as they land. Everything removed is in this branch's history.
 

@@ -24,7 +24,12 @@ import Foundation
 import UIKit
 
 extension MessagesViewController: UIScrollViewDelegate {
-  open func scrollViewDidScroll(_: UIScrollView) { }
+  /// Feeds `chatBottomAnchor`. `public`, not `open`, so a subclass cannot cut the anchor off by
+  /// forgetting `super`. To know whether the user is at the bottom, read
+  /// `chatBottomAnchor?.isPinnedToBottom`.
+  public func scrollViewDidScroll(_: UIScrollView) {
+    chatBottomAnchor?.scrollViewDidScroll()
+  }
   open func scrollViewWillBeginDragging(_: UIScrollView) { }
   open func scrollViewWillEndDragging(
     _: UIScrollView,
@@ -34,6 +39,9 @@ extension MessagesViewController: UIScrollViewDelegate {
   open func scrollViewWillBeginDecelerating(_: UIScrollView) { }
   open func scrollViewDidEndDecelerating(_: UIScrollView) { }
   open func scrollViewDidEndScrollingAnimation(_: UIScrollView) { }
-  open func scrollViewDidScrollToTop(_: UIScrollView) { }
+  /// A status-bar tap scrolls to the top; the anchor unpins. Not `open`, as above.
+  public func scrollViewDidScrollToTop(_: UIScrollView) {
+    chatBottomAnchor?.scrollViewDidScrollToTop()
+  }
   open func scrollViewDidChangeAdjustedContentInset(_: UIScrollView) { }
 }

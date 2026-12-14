@@ -15,6 +15,7 @@ A private, stripped-down fork of [MessageKit](https://github.com/MessageKit/Mess
 - Section headers and footers (`MessageReusableView`, the header and footer hooks on the display and layout delegates, and their register and dequeue helpers).
 - The index-based data source path: `MessagesViewController` is no longer the collection view's `UICollectionViewDataSource`, `MessagesDataSource` no longer has `numberOfSections`, `numberOfItems` or a `messageForItem` requirement, and the separate `MessagesDiffableDataSource` protocol is gone.
 - The `UIMenuController` copy menu (`MessagesViewController+Menu.swift`, `selectedIndexPathForMenu` and the three menu callbacks deprecated since iOS 13). A long press on a text message now shows a context menu with Copy (`collectionView(_:contextMenuConfigurationForItemsAt:point:)`), lifting only the bubble.
+- Keyboard handling through InputBarAccessoryView's `KeyboardManager` and MessageKit's Combine observers (begin editing, text change, input mode, container position), with the knobs `keyboardManager`, `additionalBottomInset`, `inputBarAdditionalBottomSpace()`, `maintainPositionOnInputBarHeightChanged` (and its deprecated alias) and `scrollsToLastItemOnKeyboardBeginsEditing`. `scrollViewDidScroll(_:)` and `scrollViewDidScrollToTop(_:)` are no longer `open`. Minimum iOS is now 17 (`keyboardDismissPadding`).
 
 Later removals are added to this list as they land. Everything removed is in this branch's history.
 
@@ -27,6 +28,18 @@ Each `MessagesCollectionView` has a `snapshotController` (`MessagesSnapshotContr
 - `setSections`, `appendSection`, `updateMessages(in:to:refresh:)` and `refreshSection` change the messages. A section and an item are identified by id only (`MessageSection`, `MessageItem`), so changed content is not a new item: say so with `updateMessages`.
 - `setTypingIndicatorVisible` shows or hides the typing indicator, which is always the last section. `MessagesViewController.setTypingIndicatorViewHidden` calls it. Asking for the state it is already in does nothing.
 - A `MessagesDataSource` supplies the current sender, label text and cells. It does not count sections or hand out messages.
+
+## Keyboard and the bottom edge
+
+The input container is pinned full width to `view.keyboardLayoutGuide.top`, so UIKit moves the bar with the keyboard, interactive dismiss included. The dismiss starts when the finger reaches the bar's top (`keyboardDismissPadding` = the bar's height).
+
+`MessagesViewController.chatBottomAnchor` (a `ChatBottomAnchor`, created in `viewDidLoad`) owns the collection view's bottom inset and the "pinned to bottom" state:
+
+- After every layout it measures how far the bar overlaps the collection view and sets the inset (UIKit's own safe-area part is not added twice). A pinned chat keeps its last message the same distance above the bar; an unpinned one stays where it is.
+- Only the user's own scrolling changes the pin; a status-bar tap unpins.
+- `scrollToBottom(animated:)` pins and goes to the bottom (send, first load). `followIfPinned(animated:)` follows new content only when pinned and never pins.
+
+The math lives in `BottomAnchorMath` (pure values, tested on its own).
 
 ## Build and test
 

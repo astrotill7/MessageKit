@@ -30,18 +30,19 @@ extension MessagesViewController {
     final class State {
         /// Pan gesture for display the date of message by swiping left.
         var panGesture: UIPanGestureRecognizer?
-        var maintainPositionOnInputBarHeightChanged = false
-        var scrollsToLastItemOnKeyboardBeginsEditing = false
+        /// Created in `viewDidLoad`.
+        var chatBottomAnchor: ChatBottomAnchor?
 
         let inputContainerView: MessagesInputContainerView = .init()
         @Published var inputBarType: MessageInputBarKind = .messageInputBar
-        let keyboardManager = KeyboardManager()
         var disposeBag: Set<AnyCancellable> = .init()
     }
 
   // MARK: - Getters
 
-  public var keyboardManager: KeyboardManager { state.keyboardManager }
+  /// Keeps the last message above the input bar and knows whether the user is at the bottom.
+  /// Nil until the view loads.
+  public var chatBottomAnchor: ChatBottomAnchor? { state.chatBottomAnchor }
 
   var panGesture: UIPanGestureRecognizer? {
     get { state.panGesture }
@@ -62,39 +63,5 @@ extension MessagesViewController {
   public var inputBarType: MessageInputBarKind {
     get { state.inputBarType }
     set { state.inputBarType = newValue }
-  }
-
-  /// A Boolean value that determines whether the `MessagesCollectionView`
-  /// maintains it's current position when the height of the `MessageInputBar` changes.
-  ///
-  /// The default value of this property is `false`.
-  @available(
-    *,
-    deprecated,
-    renamed: "maintainPositionOnInputBarHeightChanged",
-    message: "Please use new property - maintainPositionOnInputBarHeightChanged")
-  public var maintainPositionOnKeyboardFrameChanged: Bool {
-    get { state.maintainPositionOnInputBarHeightChanged }
-    set { state.maintainPositionOnInputBarHeightChanged = newValue }
-  }
-
-  /// A Boolean value that determines whether the `MessagesCollectionView`
-  /// maintains it's current position when the height of the `MessageInputBar` changes.
-  ///
-  /// The default value of this property is `false` and the `MessagesCollectionView` will scroll to bottom after the
-  /// height of the `MessageInputBar` changes.
-  public var maintainPositionOnInputBarHeightChanged: Bool {
-    get { state.maintainPositionOnInputBarHeightChanged }
-    set { state.maintainPositionOnInputBarHeightChanged = newValue }
-  }
-
-  /// A Boolean value that determines whether the `MessagesCollectionView` scrolls to the
-  /// last item whenever the `InputTextView` begins editing.
-  ///
-  /// The default value of this property is `false`.
-  /// NOTE: This is related to `scrollToLastItem` whereas the below flag is related to `scrollToBottom` - check each function for differences
-  public var scrollsToLastItemOnKeyboardBeginsEditing: Bool {
-    get { state.scrollsToLastItemOnKeyboardBeginsEditing }
-    set { state.scrollsToLastItemOnKeyboardBeginsEditing = newValue }
   }
 }

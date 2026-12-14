@@ -55,37 +55,22 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
     }
   }
 
-  /// A CGFloat value that adds to (or, if negative, subtracts from) the automatically
-  /// computed value of `messagesCollectionView.contentInset.bottom`. Meant to be used
-  /// as a measure of last resort when the built-in algorithm does not produce the right
-  /// value for your app. Please let us know when you end up having to use this property.
-  open var additionalBottomInset: CGFloat = 0 {
-    didSet {
-      updateMessageCollectionViewBottomInset()
-    }
-  }
-
-  /// withAdditionalBottomSpace parameter for InputBarAccessoryView's KeyboardManager
-  open func inputBarAdditionalBottomSpace() -> CGFloat {
-    0
-  }
-
   open override func viewDidLoad() {
     super.viewDidLoad()
     setupDefaults()
     setupSubviews()
+    setupChatBottomAnchor()
     setupConstraints()
     setupInputBar(for: inputBarType)
     setupDelegates()
     addObservers()
-    addKeyboardObservers()
-    /// Layout input container view and update messagesCollectionViewInsets
+    /// Lay out the input container so the anchor can measure the collection view's bottom inset
     view.layoutIfNeeded()
   }
 
-  open override func viewSafeAreaInsetsDidChange() {
-    super.viewSafeAreaInsetsDidChange()
-    updateMessageCollectionViewBottomInset()
+  open override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    updateKeyboardGeometry()
   }
 
   // MARK: - UICollectionViewDelegateFlowLayout
@@ -203,7 +188,6 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
 
   private func setupConstraints() {
     messagesCollectionView.translatesAutoresizingMaskIntoConstraints = false
-    /// Constraints of inputContainerView are managed by keyboardManager
     inputContainerView.translatesAutoresizingMaskIntoConstraints = false
 
     NSLayoutConstraint.activate([
@@ -211,6 +195,10 @@ open class MessagesViewController: UIViewController, UICollectionViewDelegateFlo
       messagesCollectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       messagesCollectionView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
       messagesCollectionView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+      /// UIKit moves the bar with the keyboard; with the keyboard down it sits on the bottom safe area
+      inputContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      inputContainerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      inputContainerView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
     ])
   }
 

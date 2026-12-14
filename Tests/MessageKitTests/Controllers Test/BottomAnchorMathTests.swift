@@ -85,6 +85,14 @@ final class BottomAnchorMathTests: XCTestCase {
         XCTAssertEqual(offset, 1410)
     }
 
+    /// Pinned but far from the bottom: an animated scroll to the bottom is still under way
+    /// (send). A layout change mid-flight must not freeze it there: go to the bottom.
+    func testPinnedFarFromTheBottomGoesToTheBottom() {
+        let smaller = Self.with(adjustedBottom: 60)
+        let offset = BottomAnchorMath.offsetY(from: Self.base, to: smaller, offsetY: 238, wasPinned: true)
+        XCTAssertEqual(offset, 1360)
+    }
+
     func testNotPinnedKeepsItsOffsetWhenTheInsetGrows() {
         let keyboardUp = Self.with(adjustedBottom: 380)
         let offset = BottomAnchorMath.offsetY(from: Self.base, to: keyboardUp, offsetY: 500, wasPinned: false)

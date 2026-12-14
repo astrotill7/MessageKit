@@ -247,6 +247,40 @@ final class ChatBottomAnchorTests: XCTestCase {
         XCTAssertTrue(fixture.anchor.isPinnedToBottom)
     }
 
+    // MARK: - Animated verbs
+
+    /// The offset is final when the call returns: an animated scroll must not leave the offset
+    /// "in flight", where a snapshot apply or a layout pass can cancel it.
+    func testAnimatedScrollToBottomLandsAtOnceAndPins() {
+        let fixture = makeFixture()
+        fixture.userScroll(to: 500)
+        XCTAssertFalse(fixture.anchor.isPinnedToBottom, "precondition")
+        fixture.scrollView.contentSize.height = 2500
+
+        fixture.anchor.scrollToBottom(animated: true)
+        XCTAssertEqual(fixture.scrollView.contentOffset.y, 2500 + 60 - 844)
+        XCTAssertTrue(fixture.anchor.isPinnedToBottom)
+    }
+
+    func testAnimatedFollowIfPinnedLandsAtOnce() {
+        let fixture = makeFixture()
+        fixture.scrollView.contentSize.height = 2500
+
+        fixture.anchor.followIfPinned(animated: true)
+        XCTAssertEqual(fixture.scrollView.contentOffset.y, 2500 + 60 - 844)
+        XCTAssertTrue(fixture.anchor.isPinnedToBottom)
+    }
+
+    func testAnimatedFollowIfPinnedDoesNothingWhenNotPinned() {
+        let fixture = makeFixture()
+        fixture.userScroll(to: 500)
+        fixture.scrollView.contentSize.height = 2500
+
+        fixture.anchor.followIfPinned(animated: true)
+        XCTAssertEqual(fixture.scrollView.contentOffset.y, 500)
+        XCTAssertFalse(fixture.anchor.isPinnedToBottom)
+    }
+
     // MARK: - Ownership
 
     func testHoldsItsViewsWeakly() {

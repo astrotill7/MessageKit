@@ -53,7 +53,8 @@ public enum BottomAnchorMath {
 
     /// The offset after the geometry changed from `old` to `new`.
     /// - Pinned: keeps its distance from the bottom. A width change reflows the content, so a
-    ///   kept distance means nothing: it goes to the bottom.
+    ///   kept distance means nothing: it goes to the bottom. Pinned but farther than the
+    ///   threshold means an animated scroll to the bottom is still under way: it goes to the bottom.
     /// - Not pinned: keeps its offset, clamped to the new range.
     public static func offsetY(
         from old: ScrollGeometry,
@@ -62,7 +63,10 @@ public enum BottomAnchorMath {
         wasPinned: Bool
     ) -> CGFloat {
         guard wasPinned else { return clampedOffsetY(offsetY, in: new) }
-        guard old.boundsSize.width == new.boundsSize.width else { return bottomOffsetY(new) }
+        guard
+            old.boundsSize.width == new.boundsSize.width,
+            isNearBottom(offsetY: offsetY, in: old)
+        else { return bottomOffsetY(new) }
         let distanceFromBottom = bottomOffsetY(old) - offsetY
         return clampedOffsetY(bottomOffsetY(new) - distanceFromBottom, in: new)
     }

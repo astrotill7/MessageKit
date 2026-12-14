@@ -60,13 +60,13 @@ public final class ChatBottomAnchor {
         else { return }
         guard !isUserDriving(scrollView) else {
             // The finger owns the offset: undo UIKit's clamp
-            setOffsetY(offsetY, of: scrollView, animated: false)
+            setOffsetY(offsetY, of: scrollView)
             return
         }
         // Compare at today's content height: following new content is the app's call
         old.contentHeight = new.contentHeight
         let target = BottomAnchorMath.offsetY(from: old, to: new, offsetY: offsetY, wasPinned: isPinnedToBottom)
-        setOffsetY(target, of: scrollView, animated: false)
+        setOffsetY(target, of: scrollView)
     }
 
     /// Call from `scrollViewDidScroll`. A user-driven scroll pins near the bottom and unpins
@@ -85,11 +85,26 @@ public final class ChatBottomAnchor {
     }
 
     /// Pins and goes to the bottom. For send and the first load.
+    ///
+    /// The offset is final when this returns, animated or not. An animated call only animates
+    /// the way there: UIKit's own `setContentOffset(_:animated: true)` keeps the offset in
+    /// flight for the length of the animation, and a snapshot apply in that time cancels it.
     public func scrollToBottom(animated: Bool) {
         isPinnedToBottom = true
         guard let scrollView else { return }
-        scrollView.layoutIfNeeded()
-        setOffsetY(BottomAnchorMath.bottomOffsetY(Self.geometry(of: scrollView)), of: scrollView, animated: animated)
+        guard animated else {
+            moveToBottom(of: scrollView)
+            return
+        }
+        // Everything that touches the scroll view happens inside the block, in one go:
+        // nothing can run between working out where the bottom is and going there
+        UIView.animate(
+            withDuration: Self.scrollAnimationDuration,
+            delay: 0,
+            options: [.beginFromCurrentState, .allowUserInteraction, .curveEaseOut]
+        ) {
+            self.moveToBottom(of: scrollView)
+        }
     }
 
     /// Goes to the bottom only when pinned, and never pins. For everything a reply does.
@@ -100,7 +115,16 @@ public final class ChatBottomAnchor {
 
     // MARK: Private
 
+    private static let scrollAnimationDuration: TimeInterval = 0.25
+
     private var lastGeometry: ScrollGeometry?
+
+    /// Lays out, then puts the offset at the bottom. Safe inside an animation block: the
+    /// layout pass is kept out of the animation, so only the offset change animates.
+    private func moveToBottom(of scrollView: UIScrollView) {
+        UIView.performWithoutAnimation { scrollView.layoutIfNeeded() }
+        setOffsetY(BottomAnchorMath.bottomOffsetY(Self.geometry(of: scrollView)), of: scrollView)
+    }
 
     private static func geometry(of scrollView: UIScrollView) -> ScrollGeometry {
         ScrollGeometry(
@@ -121,8 +145,9 @@ public final class ChatBottomAnchor {
         return max(0, overlap - automatic)
     }
 
-    private func setOffsetY(_ offsetY: CGFloat, of scrollView: UIScrollView, animated: Bool) {
+    /// Never UIKit-animated: see `scrollToBottom(animated:)`.
+    private func setOffsetY(_ offsetY: CGFloat, of scrollView: UIScrollView) {
         guard scrollView.contentOffset.y != offsetY else { return }
-        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: offsetY), animated: animated)
+        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: offsetY), animated: false)
     }
 }

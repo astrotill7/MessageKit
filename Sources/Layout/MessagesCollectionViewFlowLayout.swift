@@ -77,6 +77,7 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
         else {
             return nil
         }
+        guard !isDetached else { return attributesArray }
         for attributes in attributesArray where attributes.representedElementCategory == .cell {
             let cellSizeCalculator = cellSizeCalculatorForItem(at: attributes.indexPath)
             cellSizeCalculator.configure(attributes: attributes)
@@ -88,7 +89,7 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
         guard let attributes = super.layoutAttributesForItem(at: indexPath) as? MessagesCollectionViewLayoutAttributes else {
             return nil
         }
-        if attributes.representedElementCategory == .cell {
+        if !isDetached, attributes.representedElementCategory == .cell {
             let cellSizeCalculator = cellSizeCalculatorForItem(at: attributes.indexPath)
             cellSizeCalculator.configure(attributes: attributes)
         }
@@ -140,10 +141,19 @@ open class MessagesCollectionViewFlowLayout: UICollectionViewFlowLayout {
     }
     
     open func sizeForItem(at indexPath: IndexPath) -> CGSize {
+        guard !isDetached else { return .zero }
         let calculator = cellSizeCalculatorForItem(at: indexPath)
         return calculator.sizeForItem(at: indexPath)
     }
     
+    /// True when the chat's data source or layout delegate is gone (both are `weak`), for example after
+    /// the chat closed while UIKit still lays out or prefetches its collection view. The layout then
+    /// returns unsized attributes instead of trapping; nothing is on screen that needs the real sizes.
+    var isDetached: Bool {
+        guard let collectionView = collectionView as? MessagesCollectionView else { return true }
+        return collectionView.messagesDataSource == nil || collectionView.messagesLayoutDelegate == nil
+    }
+
     /// Get all `MessageSizeCalculator`s
     open func messageSizeCalculators() -> [MessageSizeCalculator] {
         [

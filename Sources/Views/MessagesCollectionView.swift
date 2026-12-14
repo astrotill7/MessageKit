@@ -156,6 +156,7 @@ open class MessagesCollectionView: UICollectionView {
     private func registerReusableViews() {
         register(TextMessageCell.self)
         register(TypingIndicatorCell.self)
+        register(DetachedPlaceholderCell.self)
     }
     
     private func setupGestureRecognizers() {
@@ -164,3 +165,6 @@ open class MessagesCollectionView: UICollectionView {
         addGestureRecognizer(tapGesture)
     }
 }
+
+/// Handed to UIKit when it asks for a cell after the chat's data source is gone. Never shown.
+final class DetachedPlaceholderCell: UICollectionViewCell { }

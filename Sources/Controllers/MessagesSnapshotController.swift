@@ -81,7 +81,8 @@ public final class MessagesSnapshotController {
         in collectionView: MessagesCollectionView
     ) -> UICollectionViewCell {
         guard let messagesDataSource = collectionView.messagesDataSource else {
-            fatalError(MessageKitError.nilMessagesDataSource)
+            // The chat is gone but UIKit still asks for a cell (prefetch, layout). Nothing will show it.
+            return collectionView.dequeueReusableCell(DetachedPlaceholderCell.self, for: indexPath)
         }
         if item == .typingIndicator {
             return messagesDataSource.typingIndicator(at: indexPath, in: collectionView)

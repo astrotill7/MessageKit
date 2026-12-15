@@ -166,6 +166,34 @@ final class BottomAnchorMathTests: XCTestCase {
         XCTAssertEqual(offset, 500)
     }
 
+    // MARK: - Start of an animated scroll to the bottom
+    // Visible height = 700 - 100 - 80 = 520, so one screen above the bottom is 1380 - 520 = 860.
+
+    func testAnimationStartsWhereItIsWhenWithinOneScreenOfTheBottom() {
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: 1000, in: Self.base), 1000)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: 860, in: Self.base), 860)
+    }
+
+    /// Farther than one screen: jump to one screen above the bottom, animate only the last screen.
+    func testAnimationStartsOneScreenAboveTheBottomWhenFarAway() {
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: 200, in: Self.base), 860)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: -100, in: Self.base), 860)
+    }
+
+    func testAnimationStartAtOrBelowTheBottomIsLeftAlone() {
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: 1380, in: Self.base), 1380)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: 1500, in: Self.base), 1500)
+    }
+
+    /// One screen above the bottom is above the top: the top is the limit.
+    func testAnimationStartNeverGoesAboveTheTop() {
+        let short = Self.with(contentHeight: 150)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: -100, in: short), -100)
+        let littleMoreThanAScreen = Self.with(contentHeight: 800)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: -100, in: littleMoreThanAScreen), -100)
+        XCTAssertEqual(BottomAnchorMath.animationStartOffsetY(from: -150, in: Self.base), 860)
+    }
+
     // MARK: - Nothing changed
 
     func testNoChangeKeepsTheOffset() {

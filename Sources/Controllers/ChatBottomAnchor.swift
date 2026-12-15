@@ -89,6 +89,9 @@ public final class ChatBottomAnchor {
     /// The offset is final when this returns, animated or not. An animated call only animates
     /// the way there: UIKit's own `setContentOffset(_:animated: true)` keeps the offset in
     /// flight for the length of the animation, and a snapshot apply in that time cancels it.
+    ///
+    /// From farther than one screen it first jumps, unanimated, to one screen above the bottom:
+    /// the model offset is final at once, so a longer slide would cross content with no cells.
     public func scrollToBottom(animated: Bool) {
         isPinnedToBottom = true
         guard let scrollView else { return }
@@ -96,6 +99,7 @@ public final class ChatBottomAnchor {
             moveToBottom(of: scrollView)
             return
         }
+        jumpToAnimationStart(of: scrollView)
         // Everything that touches the scroll view happens inside the block, in one go:
         // nothing can run between working out where the bottom is and going there
         UIView.animate(
@@ -124,6 +128,18 @@ public final class ChatBottomAnchor {
     private func moveToBottom(of scrollView: UIScrollView) {
         UIView.performWithoutAnimation { scrollView.layoutIfNeeded() }
         setOffsetY(BottomAnchorMath.bottomOffsetY(Self.geometry(of: scrollView)), of: scrollView)
+    }
+
+    /// Lays out, then jumps (never animated) to where the animated part may start.
+    private func jumpToAnimationStart(of scrollView: UIScrollView) {
+        UIView.performWithoutAnimation {
+            scrollView.layoutIfNeeded()
+            let start = BottomAnchorMath.animationStartOffsetY(
+                from: scrollView.contentOffset.y,
+                in: Self.geometry(of: scrollView)
+            )
+            setOffsetY(start, of: scrollView)
+        }
     }
 
     private static func geometry(of scrollView: UIScrollView) -> ScrollGeometry {

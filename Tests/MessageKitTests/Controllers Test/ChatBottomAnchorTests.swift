@@ -52,6 +52,16 @@ final class ChatBottomAnchorTests: XCTestCase {
         var isOn = false
     }
 
+    /// Records every offset the scroll view reports, in order.
+    @MainActor
+    private final class OffsetSpy: NSObject, UIScrollViewDelegate {
+        private(set) var offsets: [CGFloat] = []
+
+        func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            offsets.append(scrollView.contentOffset.y)
+        }
+    }
+
     private var windows: [UIWindow] = []
 
     override func tearDown() async throws {
@@ -269,6 +279,32 @@ final class ChatBottomAnchorTests: XCTestCase {
         fixture.anchor.followIfPinned(animated: true)
         XCTAssertEqual(fixture.scrollView.contentOffset.y, 2500 + 60 - 844)
         XCTAssertTrue(fixture.anchor.isPinnedToBottom)
+    }
+
+    /// A long animated jump only animates the last screen: UIKit sets the model offset at once,
+    /// so a far start leaves no cells on screen while the animation crosses the distance (L1).
+    /// Content 2500: bottom 1716, visible height 844 - 60 = 784, one screen above = 932.
+    func testAnimatedScrollToBottomFromFarAwayJumpsToOneScreenAboveFirst() {
+        let fixture = makeFixture()
+        fixture.userScroll(to: 500)
+        fixture.scrollView.contentSize.height = 2500
+        let spy = OffsetSpy()
+        fixture.scrollView.delegate = spy
+
+        fixture.anchor.scrollToBottom(animated: true)
+        XCTAssertEqual(spy.offsets, [932, 1716])
+        XCTAssertTrue(fixture.anchor.isPinnedToBottom)
+    }
+
+    func testAnimatedScrollToBottomFromWithinOneScreenAnimatesStraightThere() {
+        let fixture = makeFixture()
+        fixture.userScroll(to: 1000)
+        fixture.scrollView.contentSize.height = 2500
+        let spy = OffsetSpy()
+        fixture.scrollView.delegate = spy
+
+        fixture.anchor.scrollToBottom(animated: true)
+        XCTAssertEqual(spy.offsets, [1716])
     }
 
     func testAnimatedFollowIfPinnedDoesNothingWhenNotPinned() {

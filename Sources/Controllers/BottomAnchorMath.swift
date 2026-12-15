@@ -51,6 +51,22 @@ public enum BottomAnchorMath {
         bottomOffsetY(geometry) - offsetY <= threshold
     }
 
+    /// Height of the area between the top and bottom insets.
+    public static func visibleHeight(_ geometry: ScrollGeometry) -> CGFloat {
+        geometry.boundsSize.height - geometry.adjustedTop - geometry.adjustedBottom
+    }
+
+    /// Where an animated scroll to the bottom starts: never more than one visible height above
+    /// the bottom (and never above the top). An offset that is already closer, or past the
+    /// bottom, is left alone.
+    ///
+    /// Farther away, `UIView.animate` would slide across content with no cells laid out
+    /// (the model offset is final at once), so the caller jumps here first, unanimated.
+    public static func animationStartOffsetY(from offsetY: CGFloat, in geometry: ScrollGeometry) -> CGFloat {
+        let oneScreenAbove = max(topOffsetY(geometry), bottomOffsetY(geometry) - visibleHeight(geometry))
+        return max(offsetY, oneScreenAbove)
+    }
+
     /// The offset after the geometry changed from `old` to `new`.
     /// - Pinned: keeps its distance from the bottom. A width change reflows the content, so a
     ///   kept distance means nothing: it goes to the bottom. Pinned but farther than the
